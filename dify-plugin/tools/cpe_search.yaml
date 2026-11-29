@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Find the CPE vendor and product names that hold a text, ranked by vulnerable CVE count."
-  llm: "Find the CPE vendor and product names that hold a text, ranked by vulnerable CVE count. Pass a name with no % as it is to the vendor and product arguments of the cve_search, cve_triage, cve_leading, product_exposure and epss_risers tools. Costs 1 credit."
+  llm: "Find the CPE vendor and product names that hold a text, ranked by vulnerable CVE count. Pass a name with no % as it is to the vendor and product arguments of the cve_search, cve_triage, cve_leading, product_exposure and epss_risers tools. A package from npm, PyPI or another registry? Call package_check. Costs 1 credit."
 parameters:
   - name: "search"
     type: string

@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Search CVEs by severity, CWE, CVSS, EPSS, CISA KEV, ransomware use, Nuclei template, vendor, product and publish date, one page at a time."
-  llm: "Search CVEs by severity, CWE, CVSS, EPSS, CISA KEV, ransomware use, Nuclei template, vendor, product and publish date, one page at a time. Call the cve_lookup tool for a full record, and the cpe_search tool to find the names. Costs 1 credit."
+  llm: "Search CVEs by severity, CWE, CVSS, EPSS, CISA KEV, ransomware use, Nuclei template, vendor, product and publish date, one page at a time. Call the cve_lookup tool for a full record, and the cpe_search tool to find the names. Which of the found CVEs to fix first? Call cve_triage_bulk (1 credit each, up to 50). A vendor's CVEs ranked by risk? Call cve_triage. Will a CVE that meets the search be added or change? Watch it: call watchlist_edit with endpoint cve_search (Pro key). Costs 1 credit."
 parameters:
   - name: "severity"
     type: select
@@ -147,8 +147,8 @@ parameters:
     label:
       en_US: "Sort"
     human_description:
-      en_US: "kev_date_added needs in_kev=true or kev_added_after"
-    llm_description: "kev_date_added needs in_kev=true or kev_added_after"
+      en_US: "Sort order, highest or newest first. Default published_time. kev_date_added needs in_kev=true or kev_added_after"
+    llm_description: "Sort order, highest or newest first. Default published_time. kev_date_added needs in_kev=true or kev_added_after"
     form: llm
     options:
       - value: "published_time"

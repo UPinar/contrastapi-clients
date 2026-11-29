@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "List the CVEs whose EPSS score rose most over the last 7 or 30 days, with the old and the new score."
-  llm: "List the CVEs whose EPSS score rose most over the last 7 or 30 days, with the old and the new score. Filter by vendor, product, KEV state or a minimum score. Call the cve_lookup tool for the details of a CVE. Costs 1 credit."
+  llm: "List the CVEs whose EPSS score rose most over the last 7 or 30 days, with the old and the new score. Filter by vendor, product, KEV state or a minimum score. Call the cve_lookup tool for the details of a CVE. Is there public exploit code? Call cve_exploit. Which score highest now? Call cve_leading. Costs 1 credit."
 parameters:
   - name: "window_days"
     type: number

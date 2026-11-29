@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "CWE weakness details (description, mitigations, examples, OWASP Top 10 category in 2021 and 2025), with how many CVEs and CISA KEV entries name it."
-  llm: "CWE weakness details (description, mitigations, examples, OWASP Top 10 category in 2021 and 2025), with how many CVEs and CISA KEV entries name it. To list them, call the cve_search tool with its cwe_id argument. Costs 1 credit."
+  llm: "CWE weakness details (description, mitigations, examples, OWASP Top 10 category in 2021 and 2025), with how many CVEs and CISA KEV entries name it. An unknown CWE ID is answered with the error \"CWE not found\". To list the CVEs, call the cve_search tool with its cwe_id argument; add in_kev=true for the exploited ones. Broader weakness? Read parent_cwe in the answer and send that value as cwe_id. Costs 1 credit."
 parameters:
   - name: "cwe_id"
     type: string

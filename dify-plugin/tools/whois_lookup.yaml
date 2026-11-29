@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Look up a domain's registration over RDAP, or WHOIS where allowed: registrar, dates, status, name servers and DNSSEC."
-  llm: "Look up a domain's registration over RDAP, or WHOIS where allowed: registrar, dates, status, name servers and DNSSEC. A name under a registered domain asks about that domain. No registrant data. Costs 1 credit."
+  llm: "Look up a domain's registration over RDAP, or WHOIS where allowed: registrar, dates, status, name servers and DNSSEC. A name under a registered domain asks about that domain. No registrant data. Do the live name servers match? Call dns_lookup. Is a name server's own domain still registered? Call whois_lookup on it. Is the domain new but archived before? Call wayback_lookup. Will the registration near expiry or the registrar change? Watch it: call watchlist_edit with endpoint whois_lookup (Pro key). Costs 1 credit."
 parameters:
   - name: "domain"
     type: string

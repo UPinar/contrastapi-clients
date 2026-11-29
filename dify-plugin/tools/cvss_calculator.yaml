@@ -5,8 +5,8 @@ identity:
     en_US: "CVSS Calculator"
 description:
   human:
-    en_US: "Decode a CVSS v3.0/v3.1 vector into its base metrics and recompute its base, temporal and environmental scores."
-  llm: "Decode a CVSS v3.0/v3.1 vector into its base metrics and recompute its base, temporal and environmental scores. Use it on a vector you hold; cve_lookup already gives the scores of a CVE. v2 and v4 are refused. Costs 1 credit."
+    en_US: "Decode a CVSS v3.0/v3.1 vector, such as CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H, into its base metrics and recompute its base, temporal and environmental scores."
+  llm: "Decode a CVSS v3.0/v3.1 vector, such as CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H, into its base metrics and recompute its base, temporal and environmental scores. Use it on a vector you hold; cve_lookup already gives the scores of a CVE. v2 and v4 are refused. CVSS is severity, not patch priority: for a CVE's priority, call cve_risk_score. Costs 1 credit."
 parameters:
   - name: "vector"
     type: string

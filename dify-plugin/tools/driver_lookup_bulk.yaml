@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Look up many driver file hashes in the LOLDrivers catalog at once, each with the fields of driver_lookup."
-  llm: "Look up many driver file hashes in the LOLDrivers catalog at once, each with the fields of driver_lookup. Hashes beyond the remaining credits come back in not_processed. Costs 1 credit per item, at least 1 credit."
+  llm: "Look up many driver file hashes in the LOLDrivers catalog at once, each with the fields of driver_lookup. Hashes beyond the remaining credits come back in not_processed. Costs 1 credit per hash looked up, at least 1. How urgent are the found CVEs? Call cve_triage_bulk (1 credit each, up to 50). Which defenses counter their ATT&CK techniques? Call d3fend_for_attack for each id."
 parameters:
   - name: "hashes"
     type: string

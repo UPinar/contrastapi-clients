@@ -96,10 +96,11 @@ def pascal_case(operation_id):
     return method_name[:1].upper() + method_name[1:]
 
 
-# _STATED_PRICE matches a description whose last sentence states the price. The server
-# writes that sentence for a flat tool that does not cost 1 credit, because it is the
-# price that MCP's tools/list shows. The generator does not repeat it.
-_STATED_PRICE = re.compile(r"Costs (?:no credits|[0-9]+ credits?)\.$")
+# _STATED_PRICE matches a price sentence anywhere in a description. The server writes
+# that sentence for a tool that does not cost a flat 1 credit, because it is the price
+# that MCP's tools/list shows. Sentences that point to the next tool may follow it, so
+# the price is not always the last sentence. The generator does not repeat it.
+_STATED_PRICE = re.compile(r"(?:^|(?<=[.?] ))Costs (?:no credits|[0-9]+ credits?(?: per [^.]*)?)\.")
 
 
 def credit_text(cost, per_item):

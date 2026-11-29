@@ -5,8 +5,8 @@ identity:
     en_US: "Monitoring Events"
 description:
   human:
-    en_US: "Report what changed on the items this API key watches, such as a new advisory for a package or a certificate about to expire, oldest first."
-  llm: "Report what changed on the items this API key watches, such as a new advisory for a package or a certificate about to expire, oldest first. A plain call continues where the last one stopped. Requires a Pro API key. Costs 1 credit."
+    en_US: "Report what changed on the items this API key watches, oldest first: a CVE's record, scores, KEV entry, exploits, patches, vendor advisories and SSVC; a package's advisories, fixes and malware reports; a domain's DNS, mail authentication, takeover risk, certificate, registration and security headers; an IP address's DROP listing and hosting; end-of-life dates."
+  llm: "Report what changed on the items this API key watches, oldest first: a CVE's record, scores, KEV entry, exploits, patches, vendor advisories and SSVC; a package's advisories, fixes and malware reports; a domain's DNS, mail authentication, takeover risk, certificate, registration and security headers; an IP address's DROP listing and hosting; end-of-life dates. A plain call continues where the last one stopped. Requires a Pro API key. Costs 1 credit."
 parameters:
   - name: "limit"
     type: number
@@ -14,8 +14,8 @@ parameters:
     label:
       en_US: "Limit"
     human_description:
-      en_US: "Events per call; repeat=true answers the whole last batch. Minimum 1. Maximum 100. Default 20."
-    llm_description: "Events per call; repeat=true answers the whole last batch. Minimum 1. Maximum 100. Default 20."
+      en_US: "Most events per call; a shorter page with has_more true is not the end; repeat=true answers the whole last batch. Minimum 1. Maximum 100. Default 20."
+    llm_description: "Most events per call; a shorter page with has_more true is not the end; repeat=true answers the whole last batch. Minimum 1. Maximum 100. Default 20."
     form: llm
     default: 20
   - name: "cursor"

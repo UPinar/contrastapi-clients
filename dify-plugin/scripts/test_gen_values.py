@@ -50,8 +50,9 @@ class RenderedValuesTest(unittest.TestCase):
         self.assertEqual(self.label("ip_lookup", "ip_address"), "IP Address")
 
     def test_credit_texts(self):
-        self.assertIn("per item", self.loaded("tools/cve_lookup_bulk.yaml")["description"]["llm"])
+        self.assertIn("Costs 1 credit per ", self.loaded("tools/cve_lookup_bulk.yaml")["description"]["llm"])
         self.assertEqual(self.loaded("tools/cert_search.yaml")["description"]["llm"].count("Costs"), 1)
+        self.assertEqual(self.loaded("tools/cve_lookup_bulk.yaml")["description"]["llm"].count("Costs"), 1)
         self.assertFalse(self.loaded("tools/health.yaml")["description"]["llm"].endswith("Free."))
 
     def test_provider_and_readme(self):

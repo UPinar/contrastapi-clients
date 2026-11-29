@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Rate nine security headers of a web site, such as CSP, HSTS and Set-Cookie, from one GET to https://<domain>/ that follows up to 5 redirects on the same host or its www pair."
-  llm: "Rate nine security headers of a web site, such as CSP, HSTS and Set-Cookie, from one GET to https://<domain>/ that follows up to 5 redirects on the same host or its www pair. Each finding that does not pass has a remediation. Costs 1 credit."
+  llm: "Rate nine security headers of a web site, such as CSP, HSTS and Set-Cookie, from one GET to https://<domain>/ that follows up to 5 redirects on the same host or its www pair. Each finding that does not pass has a remediation. Where does a redirect left unfollowed lead? Call redirect_chain. Is the TLS behind it sound? Call ssl_check. Who takes a vulnerability report? Call well_known. Will a security header be removed? Watch it: call watchlist_edit with endpoint headers_check (Pro key). Costs 1 credit."
 parameters:
   - name: "domain"
     type: string

@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Check the TLS certificate and settings of a host name on port 443: version, cipher, trust, OCSP revocation, expiry, DNS names, the chain and an abuse.ch SSL Blacklist listing."
-  llm: "Check the TLS certificate and settings of a host name on port 443: version, cipher, trust, OCSP revocation, expiry, DNS names, the chain and an abuse.ch SSL Blacklist listing. Costs 1 credit."
+  llm: "Check the TLS certificate and settings of a host name on port 443: version, cipher, trust, OCSP revocation, expiry, DNS names, the chain and an abuse.ch SSL Blacklist listing. May this CA issue for the domain? Compare cert_search's issuer_caa_domains with dns_lookup's CAA set. Who holds the address? Call ip_lookup. What other certificates name these DNS names? Call cert_search (2 credits). Could a hostname mismatch mean a gone target? Call dns_takeover_check. Is HTTPS enforced by HSTS? Call headers_check. Will the certificate near expiry or turn invalid? Watch it: call watchlist_edit with endpoint ssl_check (Pro key). Costs 1 credit."
 parameters:
   - name: "domain"
     type: string

@@ -52,10 +52,10 @@ A Pro key can add Shodan and AbuseIPDB answers to ip_lookup. Those keys are save
 - **CVE Search** (`cve_search`): Search CVEs by severity, CWE, CVSS, EPSS, CISA KEV, ransomware use, Nuclei template, vendor, product and publish date, one page at a time.
 - **CVE Triage** (`cve_triage`): Rank the CVEs of a vendor or product by composite risk score, at or above the optional min_risk_score argument, as lean rows (cve_id, risk_score, label).
 - **Bulk CVE Triage** (`cve_triage_bulk`): Triage many CVEs at once, ranked by composite risk score.
-- **CVSS Calculator** (`cvss_calculator`): Decode a CVSS v3.0/v3.1 vector into its base metrics and recompute its base, temporal and environmental scores.
+- **CVSS Calculator** (`cvss_calculator`): Decode a CVSS v3.0/v3.1 vector, such as CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H, into its base metrics and recompute its base, temporal and environmental scores.
 - **CWE Lookup** (`cwe_lookup`): CWE weakness details (description, mitigations, examples, OWASP Top 10 category in 2021 and 2025), with how many CVEs and CISA KEV entries name it.
 - **EPSS Risers** (`epss_risers`): List the CVEs whose EPSS score rose most over the last 7 or 30 days, with the old and the new score.
-- **CISA KEV Lookup** (`kev_lookup`): CISA KEV catalog entry for a CVE: the required action, the patch deadline and known ransomware use.
+- **CISA KEV Lookup** (`kev_lookup`): CISA KEV entry of a CVE: required action, patch deadline, ransomware use.
 - **Product Exposure** (`product_exposure`): CVE exposure of one vendor and product: severity, KEV and PoC counts, CVSS, EPSS, the worst risk score, the top CVEs and the endoflife.date support dates.
 
 ### Credential Checks
@@ -70,8 +70,9 @@ A Pro key can add Shodan and AbuseIPDB answers to ip_lookup. Those keys are save
 - **Email Address Check** (`email_address_check`): Check an e-mail address without sending mail: whether its domain exists and takes mail, and whether a disposable domain list names it.
 - **Email Authentication Check (SPF, DMARC, DKIM)** (`email_auth_check`): Check a domain's mail authentication: SPF, DMARC (from a parent domain when the domain has no record of its own), DKIM, MX and MTA-STS, each check with pass, warn or fail and a severity.
 - **Security Headers Check** (`headers_check`): Rate nine security headers of a web site, such as CSP, HSTS and Set-Cookie, from one GET to https://<domain>/ that follows up to 5 redirects on the same host or its www pair.
+- **Redirect Chain Check** (`redirect_chain`): Follow an http or https URL's redirects, up to 10 requests on ports 80 and 443.
 - **SSL/TLS Certificate Check** (`ssl_check`): Check the TLS certificate and settings of a host name on port 443: version, cipher, trust, OCSP revocation, expiry, DNS names, the chain and an abuse.ch SSL Blacklist listing.
-- **Subdomain Enumeration** (`subdomain_enum`): List up to 50 subdomains of a registrable domain from Certificate Transparency, DNS queries for 94 common names and the domain's MX, NS and SPF records.
+- **Subdomain Enumeration** (`subdomain_enum`): List up to 50 subdomains of a registrable domain from Certificate Transparency, DNS queries for 94 common names and the domain's MX, NS and SPF records, and, when DNS can tell, whether each listed name has an IPv4 address.
 - **Wayback Machine Lookup** (`wayback_lookup`): List when the Wayback Machine captured a host's home page: the first and last capture, the years between them (archive span, not domain age) and the latest 10 captures with links.
 - **Robots.txt and security.txt Check** (`well_known`): Read robots.txt of https://<domain> and, if it allows us, /.well-known/security.txt, with up to 5 redirects on the host or its www pair.
 - **WHOIS / RDAP Lookup** (`whois_lookup`): Look up a domain's registration over RDAP, or WHOIS where allowed: registrar, dates, status, name servers and DNSSEC.
@@ -79,12 +80,12 @@ A Pro key can add Shodan and AbuseIPDB answers to ip_lookup. Those keys are save
 ### IP Intelligence
 
 - **ASN Lookup** (`asn_lookup`): Look up an autonomous system by number, such as AS15169, or by an IP address it holds: name, country and one page of its IPv4 and IPv6 prefixes, derived from IPtoASN.
-- **IP Lookup** (`ip_lookup`): Look up a public IP address: AS, country, cloud provider, CDN, datacenter or Tor exit, DROP listing and PTR name.
+- **IP Lookup** (`ip_lookup`): Look up a public IP: AS, country, cloud provider, CDN, datacenter, Tor exit, crawler, DROP listing and PTR name.
 
 ### Monitoring
 
 - **Watchlist: CVE, Package, Domain and IP Monitoring** (`watchlist_edit`): Add, remove, list or clear the items this API key watches: CVEs, products, CVE searches, packages, domains and IP addresses.
-- **Monitoring Events** (`watchlist_events`): Report what changed on the items this API key watches, such as a new advisory for a package or a certificate about to expire, oldest first.
+- **Monitoring Events** (`watchlist_events`): Report what changed on the items this API key watches, oldest first: a CVE's record, scores, KEV entry, exploits, patches, vendor advisories and SSVC; a package's advisories, fixes and malware reports; a domain's DNS, mail authentication, takeover risk, certificate, registration and security headers; an IP address's DROP listing and hosting; end-of-life dates.
 
 ### Operations
 
@@ -98,7 +99,7 @@ A Pro key can add Shodan and AbuseIPDB answers to ip_lookup. Those keys are save
 
 ### Threat Defense
 
-- **D3FEND Defenses for ATT&CK** (`d3fend_for_attack`): MITRE D3FEND defenses that counter a MITRE ATT&CK technique.
+- **D3FEND Defenses for ATT&CK** (`d3fend_for_attack`): List the MITRE D3FEND defenses that counter a MITRE ATT&CK technique.
 - **Windows Driver Lookup (LOLDrivers)** (`driver_lookup`): Look up a Windows driver hash in the LOLDrivers catalog of vulnerable and malicious drivers.
 - **Bulk Windows Driver Lookup** (`driver_lookup_bulk`): Look up many driver file hashes in the LOLDrivers catalog at once, each with the fields of driver_lookup.
 

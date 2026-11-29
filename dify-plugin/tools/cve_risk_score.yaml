@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Composite risk score of a CVE, 0-100, for patch priority."
-  llm: "Composite risk score of a CVE, 0-100, for patch priority. It reads EPSS, CISA KEV, Metasploit, CVSS, NVD and CNA exploit references, and ExploitDB. has_public_poc is null when no source names an exploit. For many CVEs, call cve_triage_bulk. Costs 1 credit."
+  llm: "Composite risk score of a CVE, 0-100, for patch priority. It reads EPSS, CISA KEV, Metasploit, CVSS, NVD and CNA exploit references, and ExploitDB. has_public_poc is null when no source names an exploit. For many CVEs, call cve_triage_bulk (1 credit each, up to 50). Where is the public exploit code? Call cve_exploit. Costs 1 credit."
 parameters:
   - name: "cve_id"
     type: string
@@ -14,8 +14,8 @@ parameters:
     label:
       en_US: "CVE ID"
     human_description:
-      en_US: "CVE ID. At most 24 characters."
-    llm_description: "CVE ID. At most 24 characters."
+      en_US: "CVE ID, e.g. CVE-2021-44228. At most 24 characters."
+    llm_description: "CVE ID, e.g. CVE-2021-44228. At most 24 characters."
     form: llm
 extra:
   python:

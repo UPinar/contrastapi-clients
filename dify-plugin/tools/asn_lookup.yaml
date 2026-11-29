@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Look up an autonomous system by number, such as AS15169, or by an IP address it holds: name, country and one page of its IPv4 and IPv6 prefixes, derived from IPtoASN."
-  llm: "Look up an autonomous system by number, such as AS15169, or by an IP address it holds: name, country and one page of its IPv4 and IPv6 prefixes, derived from IPtoASN. Costs 1 credit."
+  llm: "Look up an autonomous system by number, such as AS15169, or by an IP address it holds: name, country and one page of its IPv4 and IPv6 prefixes, derived from IPtoASN. Is an address of a prefix listed, cloud or Tor? Call ip_lookup. Costs 1 credit."
 parameters:
   - name: "target"
     type: string

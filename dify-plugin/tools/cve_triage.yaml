@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Rank the CVEs of a vendor or product by composite risk score, at or above the optional min_risk_score argument, as lean rows (cve_id, risk_score, label)."
-  llm: "Rank the CVEs of a vendor or product by composite risk score, at or above the optional min_risk_score argument, as lean rows (cve_id, risk_score, label). Call the cve_lookup tool for detail, and the cpe_search tool to find the names. Costs 1 credit."
+  llm: "Rank the CVEs of a vendor or product by composite risk score, at or above the optional min_risk_score argument, as lean rows (cve_id, risk_score, label). Call the cve_lookup tool for detail, and the cpe_search tool to find the names. Why does a CVE score this high? Call cve_risk_score. Is the product's version still supported? Call product_exposure. Costs 1 credit."
 parameters:
   - name: "vendor"
     type: string

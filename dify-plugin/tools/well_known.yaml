@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Read robots.txt of https://<domain> and, if it allows us, /.well-known/security.txt, with up to 5 redirects on the host or its www pair."
-  llm: "Read robots.txt of https://<domain> and, if it allows us, /.well-known/security.txt, with up to 5 redirects on the host or its www pair. Gives the rules that bind us, sitemaps, fields such as Contact and Expires, and RFC 9309/9116 issues. Costs 1 credit."
+  llm: "Read robots.txt of https://<domain> and, if it allows us, /.well-known/security.txt, with up to 5 redirects on the host or its www pair. Gives the rules that bind us, sitemaps, fields such as Contact and Expires, and RFC 9309/9116 issues. Does a Contact address take mail? Call email_address_check (the address after mailto:). Is a contact or policy domain still registered? Call whois_lookup. Is the site itself hardened? Call headers_check. Costs 1 credit."
 parameters:
   - name: "domain"
     type: string

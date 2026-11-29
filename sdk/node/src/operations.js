@@ -290,6 +290,14 @@ export const OPERATIONS = Object.freeze({
       Object.freeze({ name: "domain", in: "path", required: true }),
     ]),
   }),
+  redirect_chain: Object.freeze({
+    methodName: "redirectChain",
+    method: "GET",
+    path: "/redirect_chain",
+    params: Object.freeze([
+      Object.freeze({ name: "url", in: "query", required: true }),
+    ]),
+  }),
   whois_lookup: Object.freeze({
     methodName: "whoisLookup",
     method: "GET",

@@ -68,7 +68,7 @@
     },
     {
       "name": "kev_lookup",
-      "description": "CISA KEV Lookup. CISA KEV catalog entry for a CVE: the required action, the patch deadline and known ransomware use."
+      "description": "CISA KEV Lookup. CISA KEV entry of a CVE: required action, patch deadline, ransomware use."
     },
     {
       "name": "cwe_lookup",
@@ -104,7 +104,7 @@
     },
     {
       "name": "cvss_calculator",
-      "description": "CVSS Calculator. Decode a CVSS v3.0/v3.1 vector into its base metrics and recompute its base, temporal and environmental scores."
+      "description": "CVSS Calculator. Decode a CVSS v3.0/v3.1 vector, such as CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H, into its base metrics and recompute its base, temporal and environmental scores."
     },
     {
       "name": "watchlist_edit",
@@ -112,7 +112,7 @@
     },
     {
       "name": "watchlist_events",
-      "description": "Monitoring Events. Report what changed on the items this API key watches, such as a new advisory for a package or a certificate about to expire, oldest first."
+      "description": "Monitoring Events. Report what changed on the items this API key watches, oldest first: a CVE's record, scores, KEV entry, exploits, patches, vendor advisories and SSVC; a package's advisories, fixes and malware reports; a domain's DNS, mail authentication, takeover risk, certificate, registration and security headers; an IP address's DROP listing and hosting; end-of-life dates."
     },
     {
       "name": "privacy_my_data",
@@ -155,6 +155,10 @@
       "description": "Robots.txt and security.txt Check. Read robots.txt of https://<domain> and, if it allows us, /.well-known/security.txt, with up to 5 redirects on the host or its www pair."
     },
     {
+      "name": "redirect_chain",
+      "description": "Redirect Chain Check. Follow an http or https URL's redirects, up to 10 requests on ports 80 and 443."
+    },
+    {
       "name": "whois_lookup",
       "description": "WHOIS / RDAP Lookup. Look up a domain's registration over RDAP, or WHOIS where allowed: registrar, dates, status, name servers and DNSSEC."
     },
@@ -168,11 +172,11 @@
     },
     {
       "name": "subdomain_enum",
-      "description": "Subdomain Enumeration. List up to 50 subdomains of a registrable domain from Certificate Transparency, DNS queries for 94 common names and the domain's MX, NS and SPF records."
+      "description": "Subdomain Enumeration. List up to 50 subdomains of a registrable domain from Certificate Transparency, DNS queries for 94 common names and the domain's MX, NS and SPF records, and, when DNS can tell, whether each listed name has an IPv4 address."
     },
     {
       "name": "ip_lookup",
-      "description": "IP Lookup. Look up a public IP address: AS, country, cloud provider, CDN, datacenter or Tor exit, DROP listing and PTR name."
+      "description": "IP Lookup. Look up a public IP: AS, country, cloud provider, CDN, datacenter, Tor exit, crawler, DROP listing and PTR name."
     },
     {
       "name": "asn_lookup",
@@ -180,7 +184,7 @@
     },
     {
       "name": "d3fend_for_attack",
-      "description": "D3FEND Defenses for ATT&CK. MITRE D3FEND defenses that counter a MITRE ATT&CK technique."
+      "description": "D3FEND Defenses for ATT&CK. List the MITRE D3FEND defenses that counter a MITRE ATT&CK technique."
     },
     {
       "name": "driver_lookup",

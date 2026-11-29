@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "List when the Wayback Machine captured a host's home page: the first and last capture, the years between them (archive span, not domain age) and the latest 10 captures with links."
-  llm: "List when the Wayback Machine captured a host's home page: the first and last capture, the years between them (archive span, not domain age) and the latest 10 captures with links. Costs 1 credit."
+  llm: "List when the Wayback Machine captured a host's home page: the first and last capture, the years between them (archive span, not domain age) and the latest 10 captures with links. Does the archive predate the registration? Call whois_lookup. Did the site stop and does its name now point to a gone target? Call dns_takeover_check. Costs 1 credit."
 parameters:
   - name: "domain"
     type: string

@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Check a domain's mail authentication: SPF, DMARC (from a parent domain when the domain has no record of its own), DKIM, MX and MTA-STS, each check with pass, warn or fail and a severity."
-  llm: "Check a domain's mail authentication: SPF, DMARC (from a parent domain when the domain has no record of its own), DKIM, MX and MTA-STS, each check with pass, warn or fail and a severity. Costs 1 credit."
+  llm: "Check a domain's mail authentication: SPF, DMARC (from a parent domain when the domain has no record of its own), DKIM, MX and MTA-STS, each check with pass, warn or fail and a severity. Is a domain that an SPF include or an MX host names still registered? Call whois_lookup. Can a dangling CNAME be claimed? Call dns_takeover_check. Does a DMARC report address take mail? Call email_address_check (the address after mailto:). Will mail authentication degrade? Watch it: call watchlist_edit with endpoint dns_lookup (Pro key). Costs 1 credit."
 parameters:
   - name: "domain"
     type: string

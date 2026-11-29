@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Check a package against the OSV.dev advisories (GitHub, Go, PyPA, RustSec) and the OpenSSF malicious package list, with the fixed version and endoflife.date dates."
-  llm: "Check a package against the OSV.dev advisories (GitHub, Go, PyPA, RustSec) and the OpenSSF malicious package list, with the fixed version and endoflife.date dates. For severity, pass the CVE aliases to the cve_triage_bulk tool. Costs 1 credit."
+  llm: "Check a package against the OSV.dev advisories (GitHub, Go, PyPA, RustSec) and the OpenSSF malicious package list, with the fixed version and endoflife.date dates. For severity, pass the CVE aliases to the cve_triage_bulk tool (1 credit each, up to 50). Is there public exploit code for an alias? Call cve_exploit. A whole lockfile? Call package_check_bulk (1 credit each). Will a new advisory or fix appear? Watch it: call watchlist_edit with endpoint package_check (Pro key). Costs 1 credit."
 parameters:
   - name: "ecosystem"
     type: string

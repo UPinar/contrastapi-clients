@@ -55,6 +55,7 @@ tools:
   - "tools/password_check.yaml"
   - "tools/privacy_my_data.yaml"
   - "tools/product_exposure.yaml"
+  - "tools/redirect_chain.yaml"
   - "tools/ssl_check.yaml"
   - "tools/subdomain_enum.yaml"
   - "tools/watchlist_edit.yaml"

@@ -876,8 +876,21 @@ class TextTest(unittest.TestCase):
                 self.assertNotIn("Free.", dts + py)
                 self.assertEqual(1, dts.count(stated))
                 self.assertEqual(py.count("def x("), py.count(stated))
-        js, dts, py = _render_one(("/x", "get", _op("x", description="Costs 2 credits. Desc.", cost=2)))
-        self.assertIn("\n   * Costs 2 credits. Desc.\n   *\n   * Costs 2 credits.\n   */\n", dts)
+
+    def test_a_price_sentence_before_other_sentences_gets_no_second_price(self):
+        for description, cost, per_item in (("Costs 2 credits. Desc.", 2, False),
+                                            ("Desc. Costs 2 credits. Next? Call y.", 2, False),
+                                            ("Desc. Costs 1 credit per id looked up, at least 1. Next? Call y.", 1, True)):
+            with self.subTest(description=description):
+                js, dts, py = _render_one(("/x", "get", _op("x", description=description, cost=cost,
+                                                            per_item=per_item)))
+                self.assertIn(f"\n   * {description}\n   */\n  x(args?: XArgs)", dts)
+                self.assertEqual(1, dts.count("Costs"))
+                self.assertEqual(py.count("def x("), py.count("Costs"))
+
+    def test_a_price_named_inside_another_sentence_is_not_a_stated_price(self):
+        js, dts, py = _render_one(("/x", "get", _op("x", description="Desc. Call y, which Costs 2 credits.", cost=1)))
+        self.assertIn("\n   *\n   * Costs 1 credit.\n   */\n", dts)
 
     def test_a_costs_sentence_without_a_count_is_not_a_stated_price(self):
         js, dts, py = _render_one(("/x", "get", _op("x", description="Desc. Costs vary.", cost=2)))

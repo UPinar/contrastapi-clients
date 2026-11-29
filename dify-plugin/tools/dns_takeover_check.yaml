@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Check a host name for subdomain takeover through a dangling CNAME."
-  llm: "Check a host name for subdomain takeover through a dangling CNAME. takeover_possible is null when the CNAME points to a service whose DNS does not show whether the name can be claimed. Costs 1 credit."
+  llm: "Check a host name for subdomain takeover through a dangling CNAME. takeover_possible is null when the CNAME points to a service whose DNS does not show whether the name can be claimed. Is a dangling target's own domain unregistered? Call whois_lookup. Are there more names like this one? Call subdomain_enum (2 credits). Will its CNAME start to dangle? Watch it: call watchlist_edit with endpoint dns_lookup (Pro key). Costs 1 credit."
 parameters:
   - name: "domain"
     type: string

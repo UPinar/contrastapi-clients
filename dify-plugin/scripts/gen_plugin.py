@@ -101,9 +101,10 @@ _HTTP_METHODS = {"get": "GET", "post": "POST"}
 _SCHEMA_REF_PREFIX = "#/components/schemas/"
 _JSON_BODY = "application/json"
 
-# _STATED_PRICE matches a description whose last sentence already states the price.
+# _STATED_PRICE matches a price sentence anywhere in a description. Sentences that
+# point to the next tool may follow it, so the price is not always the last sentence.
 # gen_sdk.py uses the same rule, so the price sentence is not written twice.
-_STATED_PRICE = re.compile(r"Costs (?:no credits|[0-9]+ credits?)\.$")
+_STATED_PRICE = re.compile(r"(?:^|(?<=[.?] ))Costs (?:no credits|[0-9]+ credits?(?: per [^.]*)?)\.")
 
 
 class GenError(Exception):

@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Triage many CVEs at once, ranked by composite risk score."
-  llm: "Triage many CVEs at once, ranked by composite risk score. Ids beyond the remaining credits come back in not_processed. Costs 1 credit per item, at least 1 credit."
+  llm: "Triage many CVEs at once, ranked by composite risk score. Ids beyond the remaining credits come back in not_processed. Costs 1 credit per CVE ID triaged, at least 1. Why does a CVE score this high? Call cve_risk_score. Full records of the top ones? Call cve_lookup_bulk (1 credit each)."
 parameters:
   - name: "cve_ids"
     type: string

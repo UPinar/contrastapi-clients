@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Check many packages at once, each an ecosystem, a name and an exact version, against the advisories package_check reads."
-  llm: "Check many packages at once, each an ecosystem, a name and an exact version, against the advisories package_check reads. For the summary and ranges of an advisory, call the package_check tool. Costs 1 credit per item, at least 1 credit."
+  llm: "Check many packages at once, each an ecosystem, a name and an exact version, against the advisories package_check reads. For the summary and ranges of an advisory, call the package_check tool. Costs 1 credit per package checked, at least 1. Which of the found CVEs to fix first? Call cve_triage_bulk (1 credit each, up to 50)."
 parameters:
   - name: "items"
     type: string

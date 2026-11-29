@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "List the CVEs most likely to be exploited, by EPSS score (the probability of exploitation in the next 30 days), with a verdict on the top score."
-  llm: "List the CVEs most likely to be exploited, by EPSS score (the probability of exploitation in the next 30 days), with a verdict on the top score. To rank by composite risk score, call the cve_triage tool. Costs 1 credit."
+  llm: "List the CVEs most likely to be exploited, by EPSS score (the probability of exploitation in the next 30 days), with a verdict on the top score. To rank by composite risk score, call the cve_triage tool. Which scores are rising now? Call epss_risers. Is there public exploit code for one? Call cve_exploit. Costs 1 credit."
 parameters:
   - name: "vendor"
     type: string

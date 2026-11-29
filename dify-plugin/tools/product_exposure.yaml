@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "CVE exposure of one vendor and product: severity, KEV and PoC counts, CVSS, EPSS, the worst risk score, the top CVEs and the endoflife.date support dates."
-  llm: "CVE exposure of one vendor and product: severity, KEV and PoC counts, CVSS, EPSS, the worst risk score, the top CVEs and the endoflife.date support dates. To find the names, call the cpe_search tool. Costs 1 credit."
+  llm: "CVE exposure of one vendor and product: severity, KEV and PoC counts, CVSS, EPSS, the worst risk score, the top CVEs and the endoflife.date support dates. To find the names, call the cpe_search tool. All its CVEs ranked by risk, past the top 10? Call cve_triage. Only the exploited ones? Call cve_search with in_kev=true. Will the product get a new CVE or near end of life? Watch it: call watchlist_edit with endpoint product_exposure (Pro key). Costs 1 credit."
 parameters:
   - name: "vendor"
     type: string

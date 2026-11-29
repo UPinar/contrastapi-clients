@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "The products a CVE affects, one page at a time, with the vulnerable products first."
-  llm: "The products a CVE affects, one page at a time, with the vulnerable products first. The vendor and product arguments keep only the products with that exact name. For the CVEs of one product, call cve_search. Costs 1 credit."
+  llm: "The products a CVE affects, one page at a time, with the vulnerable products first. The vendor and product arguments keep only the products with that exact name. For the CVEs of one product, call cve_search. How exposed is a product overall, and is its version still supported? Call product_exposure. Costs 1 credit."
 parameters:
   - name: "cve_id"
     type: string
@@ -23,8 +23,8 @@ parameters:
     label:
       en_US: "Vendor"
     human_description:
-      en_US: "Exact vendor name, as affected_products writes it. At most 128 characters."
-    llm_description: "Exact vendor name, as affected_products writes it. At most 128 characters."
+      en_US: "Exact lower-case vendor name, as cve_lookup lists it in affected_products. At most 128 characters."
+    llm_description: "Exact lower-case vendor name, as cve_lookup lists it in affected_products. At most 128 characters."
     form: llm
   - name: "product"
     type: string
@@ -32,8 +32,8 @@ parameters:
     label:
       en_US: "Product"
     human_description:
-      en_US: "Exact product name, as affected_products writes it. At most 128 characters."
-    llm_description: "Exact product name, as affected_products writes it. At most 128 characters."
+      en_US: "Exact lower-case product name, as cve_lookup lists it in affected_products. At most 128 characters."
+    llm_description: "Exact lower-case product name, as cve_lookup lists it in affected_products. At most 128 characters."
     form: llm
   - name: "limit"
     type: number

@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Check an e-mail address without sending mail: whether its domain exists and takes mail, and whether a disposable domain list names it."
-  llm: "Check an e-mail address without sending mail: whether its domain exists and takes mail, and whether a disposable domain list names it. It cannot tell whether the mailbox exists. Costs 1 credit."
+  llm: "Check an e-mail address without sending mail: whether its domain exists and takes mail, and whether a disposable domain list names it. It cannot tell whether the mailbox exists. Can others send mail as this domain? Call email_auth_check. Is the domain newly registered? Call whois_lookup. Can a dangling CNAME be claimed? Call dns_takeover_check. Costs 1 credit."
 parameters:
   - name: "email"
     type: string

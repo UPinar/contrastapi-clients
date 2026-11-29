@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "List the unexpired certificates that Certificate Transparency logs hold for a host name, wildcards included, from SSLMate's Cert Spotter: the 10 newest, with issuer, validity and DNS names."
-  llm: "List the unexpired certificates that Certificate Transparency logs hold for a host name, wildcards included, from SSLMate's Cert Spotter: the 10 newest, with issuer, validity and DNS names. Costs 2 credits."
+  llm: "List the unexpired certificates that Certificate Transparency logs hold for a host name, wildcards included, from SSLMate's Cert Spotter: the 10 newest, with issuer, validity and DNS names. Costs 2 credits. May the issuer issue for the domain? Call dns_lookup for its CAA set. Does a listed name point to a gone target? Call dns_takeover_check. Is another domain on the certificate registered, and since when? Call whois_lookup. Is the newest one live? Call ssl_check and compare the validity dates and issuer. Will a certificate come from a new issuer? Watch it: call watchlist_edit with endpoint cert_search (Pro key)."
 parameters:
   - name: "domain"
     type: string

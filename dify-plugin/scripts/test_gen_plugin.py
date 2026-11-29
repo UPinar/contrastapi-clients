@@ -67,7 +67,7 @@ class LoadToolsTest(unittest.TestCase):
     def test_tools_are_tagged_operations_without_excluded(self):
         tools = gen.load_tools(_real_document())
         ids = [tool["id"] for tool in tools]
-        self.assertEqual(len(ids), 38)
+        self.assertEqual(len(ids), 39)
         self.assertEqual(ids, sorted(ids))
         for absent in ("vendor_key_edit", "image_inspect", "api_key_claim", "crypto_checkout"):
             self.assertNotIn(absent, ids)
@@ -162,7 +162,7 @@ class RenderTest(unittest.TestCase):
 
     def test_tool_yaml_parses(self):
         names = sorted(key for key in self.outputs if key.startswith("tools/") and key.endswith(".yaml"))
-        self.assertEqual(len(names), 38)
+        self.assertEqual(len(names), 39)
         for relative in names:
             stem = Path(relative).stem
             loaded = self._yaml(relative)
@@ -186,7 +186,7 @@ class RenderTest(unittest.TestCase):
         api_key = loaded["credentials_for_provider"]["api_key"]
         self.assertIs(api_key["required"], False)
         self.assertEqual(api_key["type"], "secret-input")
-        self.assertEqual(len(loaded["tools"]), 38)
+        self.assertEqual(len(loaded["tools"]), 39)
         self.assertEqual(loaded["tools"], sorted(loaded["tools"]))
         self.assertIn("tools/password_check.yaml", loaded["tools"])
         self.assertNotIn("tools/vendor_key_edit.yaml", loaded["tools"])

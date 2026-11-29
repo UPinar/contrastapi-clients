@@ -268,6 +268,13 @@ OPERATIONS = {
         ],
         "path": "/product_exposure",
     },
+    "redirect_chain": {
+        "method": "GET",
+        "params": [
+            {"kind": "string", "name": "url", "place": "query"},
+        ],
+        "path": "/redirect_chain",
+    },
     "ssl_check": {
         "method": "GET",
         "params": [

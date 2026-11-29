@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Add, remove, list or clear the items this API key watches: CVEs, products, CVE searches, packages, domains and IP addresses."
-  llm: "Add, remove, list or clear the items this API key watches: CVEs, products, CVE searches, packages, domains and IP addresses. Read their changes with the watchlist_events tool. Requires a Pro API key. Costs 1 credit."
+  llm: "Add, remove, list or clear the items this API key watches: CVEs, products, CVE searches, packages, domains and IP addresses. An item names the tool it watches in endpoint, such as ssl_check with a domain. A key holds up to 100 items and 500 packages; a lockfile's packages go in one call. Read their changes with the watchlist_events tool. Requires a Pro API key. Costs 1 credit."
 parameters:
   - name: "action"
     type: select

@@ -298,6 +298,14 @@ OPERATIONS: Final[Mapping[str, Mapping[str, Any]]] = MappingProxyType({
             {"name": "domain", "in": "path", "required": True},
         ),
     },
+    "redirect_chain": {
+        "method_name": "redirect_chain",
+        "method": "GET",
+        "path": "/redirect_chain",
+        "params": (
+            {"name": "url", "in": "query", "required": True},
+        ),
+    },
     "whois_lookup": {
         "method_name": "whois_lookup",
         "method": "GET",
@@ -433,7 +441,8 @@ class _SyncMethods:
         """Health and Data Freshness
 
         Database freshness: CVE/KEV/CWE counts and latest entries, and the sync state of
-        each upstream feed. Costs no credits.
+        each upstream feed. last_synced is when a feed's state was last written; read it
+        with last_status. Costs no credits.
         """
         return self.call("health", {})
 
@@ -442,7 +451,12 @@ class _SyncMethods:
 
         Full CVE record by ID (CVSS, EPSS, KEV, CWE, references, CISA SSVC, Nuclei
         templates), with the optional GitHub Security Advisory. Call the cve_products
-        tool for every affected product. If your SSVC level is unknown, read high.
+        tool for every affected product. Unknown impact? Read
+        ssvc.mission_wellbeing.high. Is there public exploit code? Call cve_exploit.
+        What else hits this product? Call product_exposure. Is my package version
+        affected? Call package_check. What is the weakness? Call cwe_lookup. Will the
+        CVE's scores, KEV entry or exploits change? Watch it: call watchlist_edit with
+        endpoint cve_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -460,9 +474,9 @@ class _SyncMethods:
         """Bulk CVE Lookup
 
         Look up many CVEs at once, each with the fields of cve_lookup. Ids beyond the
-        remaining credits come back in not_processed.
-
-        Costs 1 credit per item, at least 1 credit.
+        remaining credits come back in not_processed. Costs 1 credit per CVE ID looked
+        up, at least 1. Which of them to fix first? Call cve_triage_bulk (1 credit each,
+        up to 50).
 
         Args:
             cve_ids: CVE IDs. 1 to 50 items.
@@ -482,16 +496,17 @@ class _SyncMethods:
 
         The products a CVE affects, one page at a time, with the vulnerable products
         first. The vendor and product arguments keep only the products with that exact
-        name. For the CVEs of one product, call cve_search.
+        name. For the CVEs of one product, call cve_search. How exposed is a product
+        overall, and is its version still supported? Call product_exposure.
 
         Costs 1 credit.
 
         Args:
             cve_id: CVE ID, e.g. CVE-2021-44228. At most 24 characters.
-            vendor: Exact vendor name, as affected_products writes it. At most 128
-                characters.
-            product: Exact product name, as affected_products writes it. At most 128
-                characters.
+            vendor: Exact lower-case vendor name, as cve_lookup lists it in
+                affected_products. At most 128 characters.
+            product: Exact lower-case product name, as cve_lookup lists it in
+                affected_products. At most 128 characters.
             limit: Products per page. Minimum 1. Maximum 50. Default 20.
             offset: Products to skip; pass next_offset of the previous page. Minimum 0.
                 Default 0.
@@ -532,6 +547,10 @@ class _SyncMethods:
         Search CVEs by severity, CWE, CVSS, EPSS, CISA KEV, ransomware use, Nuclei
         template, vendor, product and publish date, one page at a time. Call the
         cve_lookup tool for a full record, and the cpe_search tool to find the names.
+        Which of the found CVEs to fix first? Call cve_triage_bulk (1 credit each, up to
+        50). A vendor's CVEs ranked by risk? Call cve_triage. Will a CVE that meets the
+        search be added or change? Watch it: call watchlist_edit with endpoint
+        cve_search (Pro key).
 
         Costs 1 credit.
 
@@ -554,7 +573,8 @@ class _SyncMethods:
             kev_added_after: YYYY-MM-DD; only CVEs added to CISA KEV on or after this date
                 and still in it. At most 31 characters.
             include_rejected: Also list the CVEs that NVD marks Rejected
-            sort: kev_date_added needs in_kev=true or kev_added_after
+            sort: Sort order, highest or newest first. Default published_time.
+                kev_date_added needs in_kev=true or kev_added_after
             limit: CVEs per page. Minimum 1. Maximum 100. Default 20.
             offset: CVEs to skip; pass next_offset of the previous page. Minimum 0. Maximum
                 10000. Default 0.
@@ -610,7 +630,8 @@ class _SyncMethods:
 
         List the CVEs most likely to be exploited, by EPSS score (the probability of
         exploitation in the next 30 days), with a verdict on the top score. To rank by
-        composite risk score, call the cve_triage tool.
+        composite risk score, call the cve_triage tool. Which scores are rising now?
+        Call epss_risers. Is there public exploit code for one? Call cve_exploit.
 
         Costs 1 credit.
 
@@ -650,14 +671,18 @@ class _SyncMethods:
     def kev_lookup(self, *, cve_id: str) -> dict[str, Any]:
         """CISA KEV Lookup
 
-        CISA KEV catalog entry for a CVE: the required action, the patch deadline and
-        known ransomware use. A CVE that CISA removed answers in_kev false, and one
-        never listed answers "KEV entry not found".
+        CISA KEV entry of a CVE: required action, patch deadline, ransomware use. A
+        removed CVE gives in_kev false, a never-listed one the tool error "KEV entry not
+        found". Full CVE record: cve_lookup. CVEs in KEV now: cve_search with
+        in_kev=true. How exposed is the product, and is it still supported? Find its CPE
+        names with cpe_search, then call product_exposure. Is the exploit code public?
+        Call cve_exploit. Will the KEV entry change? Watch it: call watchlist_edit with
+        endpoint kev_lookup (Pro key).
 
         Costs 1 credit.
 
         Args:
-            cve_id: CVE ID. At most 24 characters.
+            cve_id: CVE ID, e.g. CVE-2021-44228. At most 24 characters.
         """
         return self.call("kev_lookup", {"cve_id": cve_id})
 
@@ -665,8 +690,11 @@ class _SyncMethods:
         """CWE Lookup
 
         CWE weakness details (description, mitigations, examples, OWASP Top 10 category
-        in 2021 and 2025), with how many CVEs and CISA KEV entries name it. To list
-        them, call the cve_search tool with its cwe_id argument.
+        in 2021 and 2025), with how many CVEs and CISA KEV entries name it. An unknown
+        CWE ID is answered with the error "CWE not found". To list the CVEs, call the
+        cve_search tool with its cwe_id argument; add in_kev=true for the exploited
+        ones. Broader weakness? Read parent_cwe in the answer and send that value as
+        cwe_id.
 
         Costs 1 credit.
 
@@ -681,12 +709,13 @@ class _SyncMethods:
         Composite risk score of a CVE, 0-100, for patch priority. It reads EPSS, CISA
         KEV, Metasploit, CVSS, NVD and CNA exploit references, and ExploitDB.
         has_public_poc is null when no source names an exploit. For many CVEs, call
-        cve_triage_bulk.
+        cve_triage_bulk (1 credit each, up to 50). Where is the public exploit code?
+        Call cve_exploit.
 
         Costs 1 credit.
 
         Args:
-            cve_id: CVE ID. At most 24 characters.
+            cve_id: CVE ID, e.g. CVE-2021-44228. At most 24 characters.
         """
         return self.call("cve_risk_score", {"cve_id": cve_id})
 
@@ -696,12 +725,14 @@ class _SyncMethods:
         Public exploit intelligence (GitHub PoCs, Metasploit, NVD and CNA exploit
         references, ExploitDB). GitHub PoC repositories are listed but not counted as
         proof of a public exploit. For a single patch-priority score, call
-        cve_risk_score.
+        cve_risk_score. Which products does the exploited CVE hit? Call cve_products.
+        Will new exploit code appear? Watch it: call watchlist_edit with endpoint
+        cve_exploit (Pro key).
 
         Costs 1 credit.
 
         Args:
-            cve_id: CVE ID. At most 24 characters.
+            cve_id: CVE ID, e.g. CVE-2021-44228. At most 24 characters.
         """
         return self.call("cve_exploit", {"cve_id": cve_id})
 
@@ -719,7 +750,9 @@ class _SyncMethods:
 
         Rank the CVEs of a vendor or product by composite risk score, at or above the
         optional min_risk_score argument, as lean rows (cve_id, risk_score, label). Call
-        the cve_lookup tool for detail, and the cpe_search tool to find the names.
+        the cve_lookup tool for detail, and the cpe_search tool to find the names. Why
+        does a CVE score this high? Call cve_risk_score. Is the product's version still
+        supported? Call product_exposure.
 
         Costs 1 credit.
 
@@ -764,7 +797,8 @@ class _SyncMethods:
 
         List the CVEs whose EPSS score rose most over the last 7 or 30 days, with the
         old and the new score. Filter by vendor, product, KEV state or a minimum score.
-        Call the cve_lookup tool for the details of a CVE.
+        Call the cve_lookup tool for the details of a CVE. Is there public exploit code?
+        Call cve_exploit. Which score highest now? Call cve_leading.
 
         Costs 1 credit.
 
@@ -802,9 +836,9 @@ class _SyncMethods:
         """Bulk CVE Triage
 
         Triage many CVEs at once, ranked by composite risk score. Ids beyond the
-        remaining credits come back in not_processed.
-
-        Costs 1 credit per item, at least 1 credit.
+        remaining credits come back in not_processed. Costs 1 credit per CVE ID triaged,
+        at least 1. Why does a CVE score this high? Call cve_risk_score. Full records of
+        the top ones? Call cve_lookup_bulk (1 credit each).
 
         Args:
             cve_ids: CVE IDs. 1 to 50 items.
@@ -823,7 +857,10 @@ class _SyncMethods:
 
         CVE exposure of one vendor and product: severity, KEV and PoC counts, CVSS,
         EPSS, the worst risk score, the top CVEs and the endoflife.date support dates.
-        To find the names, call the cpe_search tool.
+        To find the names, call the cpe_search tool. All its CVEs ranked by risk, past
+        the top 10? Call cve_triage. Only the exploited ones? Call cve_search with
+        in_kev=true. Will the product get a new CVE or near end of life? Watch it: call
+        watchlist_edit with endpoint product_exposure (Pro key).
 
         Costs 1 credit.
 
@@ -854,7 +891,8 @@ class _SyncMethods:
 
         Find the CPE vendor and product names that hold a text, ranked by vulnerable CVE
         count. Pass a name with no % as it is to the vendor and product arguments of the
-        cve_search, cve_triage, cve_leading, product_exposure and epss_risers tools.
+        cve_search, cve_triage, cve_leading, product_exposure and epss_risers tools. A
+        package from npm, PyPI or another registry? Call package_check.
 
         Costs 1 credit.
 
@@ -875,9 +913,11 @@ class _SyncMethods:
     def cvss_calculator(self, *, vector: str) -> dict[str, Any]:
         """CVSS Calculator
 
-        Decode a CVSS v3.0/v3.1 vector into its base metrics and recompute its base,
-        temporal and environmental scores. Use it on a vector you hold; cve_lookup
-        already gives the scores of a CVE. v2 and v4 are refused.
+        Decode a CVSS v3.0/v3.1 vector, such as
+        CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H, into its base metrics and
+        recompute its base, temporal and environmental scores. Use it on a vector you
+        hold; cve_lookup already gives the scores of a CVE. v2 and v4 are refused. CVSS
+        is severity, not patch priority: for a CVE's priority, call cve_risk_score.
 
         Costs 1 credit.
 
@@ -914,7 +954,9 @@ class _SyncMethods:
         """Watchlist: CVE, Package, Domain and IP Monitoring
 
         Add, remove, list or clear the items this API key watches: CVEs, products, CVE
-        searches, packages, domains and IP addresses. Read their changes with the
+        searches, packages, domains and IP addresses. An item names the tool it watches
+        in endpoint, such as ssl_check with a domain. A key holds up to 100 items and
+        500 packages; a lockfile's packages go in one call. Read their changes with the
         watchlist_events tool. Requires a Pro API key.
 
         Costs 1 credit.
@@ -999,15 +1041,18 @@ class _SyncMethods:
     ) -> dict[str, Any]:
         """Monitoring Events
 
-        Report what changed on the items this API key watches, such as a new advisory
-        for a package or a certificate about to expire, oldest first. A plain call
+        Report what changed on the items this API key watches, oldest first: a CVE's
+        record, scores, KEV entry, exploits, patches, vendor advisories and SSVC; a
+        package's advisories, fixes and malware reports; a domain's DNS, mail
+        authentication, takeover risk, certificate, registration and security headers;
+        an IP address's DROP listing and hosting; end-of-life dates. A plain call
         continues where the last one stopped. Requires a Pro API key.
 
         Costs 1 credit.
 
         Args:
-            limit: Events per call; repeat=true answers the whole last batch. Minimum 1.
-                Maximum 100. Default 20.
+            limit: Most events per call; a shorter page with has_more true is not the end;
+                repeat=true answers the whole last batch. Minimum 1. Maximum 100. Default 20.
             cursor: next_cursor of an earlier answer; reads after it and keeps the position.
                 At most 18 characters.
             repeat: Answers the last batch again; cannot be combined with cursor
@@ -1026,7 +1071,8 @@ class _SyncMethods:
 
         What this server keeps about the caller: the hash its credits are counted under,
         the rate limit left in this hour and the privacy policy. For a Pro key, which
-        vendor keys are stored and a 15-minute link to change them.
+        vendor keys are stored and a 15-minute link to change them. To change the vendor
+        keys from the agent instead, call vendor_key_edit.
 
         Costs 1 credit.
         """
@@ -1091,8 +1137,14 @@ class _SyncMethods:
     def dns_lookup(self, *, domain: str) -> dict[str, Any]:
         """DNS Lookup
 
-        Look up a domain's DNS records: A, AAAA, MX, NS, TXT, CNAME, SOA and CAA. A
-        record type the resolver could not answer is listed under unavailable.
+        Look up a domain's DNS records: A, AAAA, MX, NS, TXT, CNAME, SOA and CAA. Can a
+        CNAME target be claimed? Call dns_takeover_check. Who holds an address? Call
+        ip_lookup. Can others send mail as the domain? Call email_auth_check. Do the
+        registry's name servers match, is the delegation signed, and when does the
+        domain expire? Call whois_lookup. What other names are under it? Call
+        subdomain_enum (2 credits). Will its name servers, MX or hosting change, or an
+        address stop answering? Watch it: call watchlist_edit with endpoint dns_lookup
+        (Pro key).
 
         Costs 1 credit.
 
@@ -1106,7 +1158,10 @@ class _SyncMethods:
 
         Check a host name for subdomain takeover through a dangling CNAME.
         takeover_possible is null when the CNAME points to a service whose DNS does not
-        show whether the name can be claimed.
+        show whether the name can be claimed. Is a dangling target's own domain
+        unregistered? Call whois_lookup. Are there more names like this one? Call
+        subdomain_enum (2 credits). Will its CNAME start to dangle? Watch it: call
+        watchlist_edit with endpoint dns_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -1125,7 +1180,11 @@ class _SyncMethods:
 
         Check a domain's mail authentication: SPF, DMARC (from a parent domain when the
         domain has no record of its own), DKIM, MX and MTA-STS, each check with pass,
-        warn or fail and a severity.
+        warn or fail and a severity. Is a domain that an SPF include or an MX host names
+        still registered? Call whois_lookup. Can a dangling CNAME be claimed? Call
+        dns_takeover_check. Does a DMARC report address take mail? Call
+        email_address_check (the address after mailto:). Will mail authentication
+        degrade? Watch it: call watchlist_edit with endpoint dns_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -1144,7 +1203,9 @@ class _SyncMethods:
 
         Check an e-mail address without sending mail: whether its domain exists and
         takes mail, and whether a disposable domain list names it. It cannot tell
-        whether the mailbox exists.
+        whether the mailbox exists. Can others send mail as this domain? Call
+        email_auth_check. Is the domain newly registered? Call whois_lookup. Can a
+        dangling CNAME be claimed? Call dns_takeover_check.
 
         Costs 1 credit.
 
@@ -1158,7 +1219,13 @@ class _SyncMethods:
 
         Check the TLS certificate and settings of a host name on port 443: version,
         cipher, trust, OCSP revocation, expiry, DNS names, the chain and an abuse.ch SSL
-        Blacklist listing.
+        Blacklist listing. May this CA issue for the domain? Compare cert_search's
+        issuer_caa_domains with dns_lookup's CAA set. Who holds the address? Call
+        ip_lookup. What other certificates name these DNS names? Call cert_search (2
+        credits). Could a hostname mismatch mean a gone target? Call dns_takeover_check.
+        Is HTTPS enforced by HSTS? Call headers_check. Will the certificate near expiry
+        or turn invalid? Watch it: call watchlist_edit with endpoint ssl_check (Pro
+        key).
 
         Costs 1 credit.
 
@@ -1177,7 +1244,11 @@ class _SyncMethods:
 
         Rate nine security headers of a web site, such as CSP, HSTS and Set-Cookie, from
         one GET to https://<domain>/ that follows up to 5 redirects on the same host or
-        its www pair. Each finding that does not pass has a remediation.
+        its www pair. Each finding that does not pass has a remediation. Where does a
+        redirect left unfollowed lead? Call redirect_chain. Is the TLS behind it sound?
+        Call ssl_check. Who takes a vulnerability report? Call well_known. Will a
+        security header be removed? Watch it: call watchlist_edit with endpoint
+        headers_check (Pro key).
 
         Costs 1 credit.
 
@@ -1197,7 +1268,9 @@ class _SyncMethods:
         Read robots.txt of https://<domain> and, if it allows us,
         /.well-known/security.txt, with up to 5 redirects on the host or its www pair.
         Gives the rules that bind us, sitemaps, fields such as Contact and Expires, and
-        RFC 9309/9116 issues.
+        RFC 9309/9116 issues. Does a Contact address take mail? Call email_address_check
+        (the address after mailto:). Is a contact or policy domain still registered?
+        Call whois_lookup. Is the site itself hardened? Call headers_check.
 
         Costs 1 credit.
 
@@ -1206,12 +1279,34 @@ class _SyncMethods:
         """
         return self.call("well_known", {"domain": domain})
 
+    def redirect_chain(self, *, url: str) -> dict[str, Any]:
+        """Redirect Chain Check
+
+        Follow an http or https URL's redirects, up to 10 requests on ports 80 and 443.
+        Lists each hop and status, the final URL, the stop reason and any https to http
+        step. Reads no body; no HTML or JavaScript redirect. Location text is untrusted.
+        Is the final or a dead hop's domain new or unregistered? Call whois_lookup. Is
+        HTTPS enforced after a downgrade? Call headers_check. Is the final host's
+        certificate valid? Call ssl_check.
+
+        Costs 1 credit.
+
+        Args:
+            url: The http or https URL to follow; REST takes it percent-encoded. At most
+                4096 characters.
+        """
+        return self.call("redirect_chain", {"url": url})
+
     def whois_lookup(self, *, domain: str) -> dict[str, Any]:
         """WHOIS / RDAP Lookup
 
         Look up a domain's registration over RDAP, or WHOIS where allowed: registrar,
         dates, status, name servers and DNSSEC. A name under a registered domain asks
-        about that domain. No registrant data.
+        about that domain. No registrant data. Do the live name servers match? Call
+        dns_lookup. Is a name server's own domain still registered? Call whois_lookup on
+        it. Is the domain new but archived before? Call wayback_lookup. Will the
+        registration near expiry or the registrar change? Watch it: call watchlist_edit
+        with endpoint whois_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -1226,7 +1321,9 @@ class _SyncMethods:
 
         List when the Wayback Machine captured a host's home page: the first and last
         capture, the years between them (archive span, not domain age) and the latest 10
-        captures with links.
+        captures with links. Does the archive predate the registration? Call
+        whois_lookup. Did the site stop and does its name now point to a gone target?
+        Call dns_takeover_check.
 
         Costs 1 credit.
 
@@ -1240,7 +1337,13 @@ class _SyncMethods:
 
         List the unexpired certificates that Certificate Transparency logs hold for a
         host name, wildcards included, from SSLMate's Cert Spotter: the 10 newest, with
-        issuer, validity and DNS names. Costs 2 credits.
+        issuer, validity and DNS names. Costs 2 credits. May the issuer issue for the
+        domain? Call dns_lookup for its CAA set. Does a listed name point to a gone
+        target? Call dns_takeover_check. Is another domain on the certificate
+        registered, and since when? Call whois_lookup. Is the newest one live? Call
+        ssl_check and compare the validity dates and issuer. Will a certificate come
+        from a new issuer? Watch it: call watchlist_edit with endpoint cert_search (Pro
+        key).
 
         Args:
             domain: Host name, such as example.com or www.example.com. At most 253
@@ -1252,8 +1355,11 @@ class _SyncMethods:
         """Subdomain Enumeration
 
         List up to 50 subdomains of a registrable domain from Certificate Transparency,
-        DNS queries for 94 common names and the domain's MX, NS and SPF records. Costs 2
-        credits.
+        DNS queries for 94 common names and the domain's MX, NS and SPF records, and,
+        when DNS can tell, whether each listed name has an IPv4 address. Costs 2
+        credits. Does a name with no address point to a gone target? Call
+        dns_takeover_check. Is a live host's certificate valid? Call ssl_check. When was
+        a name seen only in certificate logs issued? Call cert_search (2 credits).
 
         Args:
             domain: Domain name, such as example.com; www.example.com asks about
@@ -1264,9 +1370,12 @@ class _SyncMethods:
     def ip_lookup(self, *, ip_address: str) -> dict[str, Any]:
         """IP Lookup
 
-        Look up a public IP address: AS, country, cloud provider, CDN, datacenter or Tor
-        exit, DROP listing and PTR name. A Pro key with its own Shodan or AbuseIPDB key
-        adds exposure and reputation. For every prefix of the AS, call asn_lookup.
+        Look up a public IP: AS, country, cloud provider, CDN, datacenter, Tor exit,
+        crawler, DROP listing and PTR name. A Pro key with its own Shodan or AbuseIPDB
+        key adds exposure and reputation. For every prefix of the AS, call asn_lookup.
+        Which of Shodan's CVEs matter? Call cve_triage_bulk (1 credit each, up to 50).
+        Will the address get DROP-listed or its AS or cloud change? Watch it: call
+        watchlist_edit with endpoint ip_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -1287,7 +1396,7 @@ class _SyncMethods:
 
         Look up an autonomous system by number, such as AS15169, or by an IP address it
         holds: name, country and one page of its IPv4 and IPv6 prefixes, derived from
-        IPtoASN.
+        IPtoASN. Is an address of a prefix listed, cloud or Tor? Call ip_lookup.
 
         Costs 1 credit.
 
@@ -1309,8 +1418,11 @@ class _SyncMethods:
     def d3fend_for_attack(self, *, attack_technique_id: str) -> dict[str, Any]:
         """D3FEND Defenses for ATT&CK
 
-        MITRE D3FEND defenses that counter a MITRE ATT&CK technique. A technique id such
-        as T1055 also matches its sub-techniques. Source: MITRE D3FEND (MIT license).
+        List the MITRE D3FEND defenses that counter a MITRE ATT&CK technique. A
+        technique id such as T1055 also matches its sub-techniques. An id that no
+        defense counters answers with empty defenses and attack_techniques lists, not an
+        error. Defenses of the broader technique? Read subtechnique_of in the answer and
+        send that value as attack_technique_id. Source: MITRE D3FEND (MIT license).
 
         Costs 1 credit.
 
@@ -1330,8 +1442,10 @@ class _SyncMethods:
 
         Look up a Windows driver hash in the LOLDrivers catalog of vulnerable and
         malicious drivers. Block on the file and Authenticode hashes, not on the
-        detection rules. For many hashes, call driver_lookup_bulk. Source: LOLDrivers
-        (Apache-2.0).
+        detection rules. For many hashes, call driver_lookup_bulk (1 credit each).
+        Source: LOLDrivers (Apache-2.0). How urgent are its CVEs? Call cve_triage_bulk
+        (1 credit each, up to 50). Which defenses counter its ATT&CK techniques? Call
+        d3fend_for_attack for each id.
 
         Costs 1 credit.
 
@@ -1350,9 +1464,9 @@ class _SyncMethods:
 
         Look up many driver file hashes in the LOLDrivers catalog at once, each with the
         fields of driver_lookup. Hashes beyond the remaining credits come back in
-        not_processed.
-
-        Costs 1 credit per item, at least 1 credit.
+        not_processed. Costs 1 credit per hash looked up, at least 1. How urgent are the
+        found CVEs? Call cve_triage_bulk (1 credit each, up to 50). Which defenses
+        counter their ATT&CK techniques? Call d3fend_for_attack for each id.
 
         Args:
             hashes: MD5, SHA1 or SHA256 of driver files or of their Authentihash. 1 to 20
@@ -1373,7 +1487,10 @@ class _SyncMethods:
 
         Check a package against the OSV.dev advisories (GitHub, Go, PyPA, RustSec) and
         the OpenSSF malicious package list, with the fixed version and endoflife.date
-        dates. For severity, pass the CVE aliases to the cve_triage_bulk tool.
+        dates. For severity, pass the CVE aliases to the cve_triage_bulk tool (1 credit
+        each, up to 50). Is there public exploit code for an alias? Call cve_exploit. A
+        whole lockfile? Call package_check_bulk (1 credit each). Will a new advisory or
+        fix appear? Watch it: call watchlist_edit with endpoint package_check (Pro key).
 
         Costs 1 credit.
 
@@ -1402,9 +1519,9 @@ class _SyncMethods:
 
         Check many packages at once, each an ecosystem, a name and an exact version,
         against the advisories package_check reads. For the summary and ranges of an
-        advisory, call the package_check tool.
-
-        Costs 1 credit per item, at least 1 credit.
+        advisory, call the package_check tool. Costs 1 credit per package checked, at
+        least 1. Which of the found CVEs to fix first? Call cve_triage_bulk (1 credit
+        each, up to 50).
 
         Args:
             items: Packages, each with its ecosystem, name and exact version. 1 to 500
@@ -1434,7 +1551,8 @@ class _AsyncMethods:
         """Health and Data Freshness
 
         Database freshness: CVE/KEV/CWE counts and latest entries, and the sync state of
-        each upstream feed. Costs no credits.
+        each upstream feed. last_synced is when a feed's state was last written; read it
+        with last_status. Costs no credits.
         """
         return await self.call("health", {})
 
@@ -1443,7 +1561,12 @@ class _AsyncMethods:
 
         Full CVE record by ID (CVSS, EPSS, KEV, CWE, references, CISA SSVC, Nuclei
         templates), with the optional GitHub Security Advisory. Call the cve_products
-        tool for every affected product. If your SSVC level is unknown, read high.
+        tool for every affected product. Unknown impact? Read
+        ssvc.mission_wellbeing.high. Is there public exploit code? Call cve_exploit.
+        What else hits this product? Call product_exposure. Is my package version
+        affected? Call package_check. What is the weakness? Call cwe_lookup. Will the
+        CVE's scores, KEV entry or exploits change? Watch it: call watchlist_edit with
+        endpoint cve_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -1461,9 +1584,9 @@ class _AsyncMethods:
         """Bulk CVE Lookup
 
         Look up many CVEs at once, each with the fields of cve_lookup. Ids beyond the
-        remaining credits come back in not_processed.
-
-        Costs 1 credit per item, at least 1 credit.
+        remaining credits come back in not_processed. Costs 1 credit per CVE ID looked
+        up, at least 1. Which of them to fix first? Call cve_triage_bulk (1 credit each,
+        up to 50).
 
         Args:
             cve_ids: CVE IDs. 1 to 50 items.
@@ -1483,16 +1606,17 @@ class _AsyncMethods:
 
         The products a CVE affects, one page at a time, with the vulnerable products
         first. The vendor and product arguments keep only the products with that exact
-        name. For the CVEs of one product, call cve_search.
+        name. For the CVEs of one product, call cve_search. How exposed is a product
+        overall, and is its version still supported? Call product_exposure.
 
         Costs 1 credit.
 
         Args:
             cve_id: CVE ID, e.g. CVE-2021-44228. At most 24 characters.
-            vendor: Exact vendor name, as affected_products writes it. At most 128
-                characters.
-            product: Exact product name, as affected_products writes it. At most 128
-                characters.
+            vendor: Exact lower-case vendor name, as cve_lookup lists it in
+                affected_products. At most 128 characters.
+            product: Exact lower-case product name, as cve_lookup lists it in
+                affected_products. At most 128 characters.
             limit: Products per page. Minimum 1. Maximum 50. Default 20.
             offset: Products to skip; pass next_offset of the previous page. Minimum 0.
                 Default 0.
@@ -1533,6 +1657,10 @@ class _AsyncMethods:
         Search CVEs by severity, CWE, CVSS, EPSS, CISA KEV, ransomware use, Nuclei
         template, vendor, product and publish date, one page at a time. Call the
         cve_lookup tool for a full record, and the cpe_search tool to find the names.
+        Which of the found CVEs to fix first? Call cve_triage_bulk (1 credit each, up to
+        50). A vendor's CVEs ranked by risk? Call cve_triage. Will a CVE that meets the
+        search be added or change? Watch it: call watchlist_edit with endpoint
+        cve_search (Pro key).
 
         Costs 1 credit.
 
@@ -1555,7 +1683,8 @@ class _AsyncMethods:
             kev_added_after: YYYY-MM-DD; only CVEs added to CISA KEV on or after this date
                 and still in it. At most 31 characters.
             include_rejected: Also list the CVEs that NVD marks Rejected
-            sort: kev_date_added needs in_kev=true or kev_added_after
+            sort: Sort order, highest or newest first. Default published_time.
+                kev_date_added needs in_kev=true or kev_added_after
             limit: CVEs per page. Minimum 1. Maximum 100. Default 20.
             offset: CVEs to skip; pass next_offset of the previous page. Minimum 0. Maximum
                 10000. Default 0.
@@ -1611,7 +1740,8 @@ class _AsyncMethods:
 
         List the CVEs most likely to be exploited, by EPSS score (the probability of
         exploitation in the next 30 days), with a verdict on the top score. To rank by
-        composite risk score, call the cve_triage tool.
+        composite risk score, call the cve_triage tool. Which scores are rising now?
+        Call epss_risers. Is there public exploit code for one? Call cve_exploit.
 
         Costs 1 credit.
 
@@ -1651,14 +1781,18 @@ class _AsyncMethods:
     async def kev_lookup(self, *, cve_id: str) -> dict[str, Any]:
         """CISA KEV Lookup
 
-        CISA KEV catalog entry for a CVE: the required action, the patch deadline and
-        known ransomware use. A CVE that CISA removed answers in_kev false, and one
-        never listed answers "KEV entry not found".
+        CISA KEV entry of a CVE: required action, patch deadline, ransomware use. A
+        removed CVE gives in_kev false, a never-listed one the tool error "KEV entry not
+        found". Full CVE record: cve_lookup. CVEs in KEV now: cve_search with
+        in_kev=true. How exposed is the product, and is it still supported? Find its CPE
+        names with cpe_search, then call product_exposure. Is the exploit code public?
+        Call cve_exploit. Will the KEV entry change? Watch it: call watchlist_edit with
+        endpoint kev_lookup (Pro key).
 
         Costs 1 credit.
 
         Args:
-            cve_id: CVE ID. At most 24 characters.
+            cve_id: CVE ID, e.g. CVE-2021-44228. At most 24 characters.
         """
         return await self.call("kev_lookup", {"cve_id": cve_id})
 
@@ -1666,8 +1800,11 @@ class _AsyncMethods:
         """CWE Lookup
 
         CWE weakness details (description, mitigations, examples, OWASP Top 10 category
-        in 2021 and 2025), with how many CVEs and CISA KEV entries name it. To list
-        them, call the cve_search tool with its cwe_id argument.
+        in 2021 and 2025), with how many CVEs and CISA KEV entries name it. An unknown
+        CWE ID is answered with the error "CWE not found". To list the CVEs, call the
+        cve_search tool with its cwe_id argument; add in_kev=true for the exploited
+        ones. Broader weakness? Read parent_cwe in the answer and send that value as
+        cwe_id.
 
         Costs 1 credit.
 
@@ -1682,12 +1819,13 @@ class _AsyncMethods:
         Composite risk score of a CVE, 0-100, for patch priority. It reads EPSS, CISA
         KEV, Metasploit, CVSS, NVD and CNA exploit references, and ExploitDB.
         has_public_poc is null when no source names an exploit. For many CVEs, call
-        cve_triage_bulk.
+        cve_triage_bulk (1 credit each, up to 50). Where is the public exploit code?
+        Call cve_exploit.
 
         Costs 1 credit.
 
         Args:
-            cve_id: CVE ID. At most 24 characters.
+            cve_id: CVE ID, e.g. CVE-2021-44228. At most 24 characters.
         """
         return await self.call("cve_risk_score", {"cve_id": cve_id})
 
@@ -1697,12 +1835,14 @@ class _AsyncMethods:
         Public exploit intelligence (GitHub PoCs, Metasploit, NVD and CNA exploit
         references, ExploitDB). GitHub PoC repositories are listed but not counted as
         proof of a public exploit. For a single patch-priority score, call
-        cve_risk_score.
+        cve_risk_score. Which products does the exploited CVE hit? Call cve_products.
+        Will new exploit code appear? Watch it: call watchlist_edit with endpoint
+        cve_exploit (Pro key).
 
         Costs 1 credit.
 
         Args:
-            cve_id: CVE ID. At most 24 characters.
+            cve_id: CVE ID, e.g. CVE-2021-44228. At most 24 characters.
         """
         return await self.call("cve_exploit", {"cve_id": cve_id})
 
@@ -1720,7 +1860,9 @@ class _AsyncMethods:
 
         Rank the CVEs of a vendor or product by composite risk score, at or above the
         optional min_risk_score argument, as lean rows (cve_id, risk_score, label). Call
-        the cve_lookup tool for detail, and the cpe_search tool to find the names.
+        the cve_lookup tool for detail, and the cpe_search tool to find the names. Why
+        does a CVE score this high? Call cve_risk_score. Is the product's version still
+        supported? Call product_exposure.
 
         Costs 1 credit.
 
@@ -1765,7 +1907,8 @@ class _AsyncMethods:
 
         List the CVEs whose EPSS score rose most over the last 7 or 30 days, with the
         old and the new score. Filter by vendor, product, KEV state or a minimum score.
-        Call the cve_lookup tool for the details of a CVE.
+        Call the cve_lookup tool for the details of a CVE. Is there public exploit code?
+        Call cve_exploit. Which score highest now? Call cve_leading.
 
         Costs 1 credit.
 
@@ -1803,9 +1946,9 @@ class _AsyncMethods:
         """Bulk CVE Triage
 
         Triage many CVEs at once, ranked by composite risk score. Ids beyond the
-        remaining credits come back in not_processed.
-
-        Costs 1 credit per item, at least 1 credit.
+        remaining credits come back in not_processed. Costs 1 credit per CVE ID triaged,
+        at least 1. Why does a CVE score this high? Call cve_risk_score. Full records of
+        the top ones? Call cve_lookup_bulk (1 credit each).
 
         Args:
             cve_ids: CVE IDs. 1 to 50 items.
@@ -1824,7 +1967,10 @@ class _AsyncMethods:
 
         CVE exposure of one vendor and product: severity, KEV and PoC counts, CVSS,
         EPSS, the worst risk score, the top CVEs and the endoflife.date support dates.
-        To find the names, call the cpe_search tool.
+        To find the names, call the cpe_search tool. All its CVEs ranked by risk, past
+        the top 10? Call cve_triage. Only the exploited ones? Call cve_search with
+        in_kev=true. Will the product get a new CVE or near end of life? Watch it: call
+        watchlist_edit with endpoint product_exposure (Pro key).
 
         Costs 1 credit.
 
@@ -1855,7 +2001,8 @@ class _AsyncMethods:
 
         Find the CPE vendor and product names that hold a text, ranked by vulnerable CVE
         count. Pass a name with no % as it is to the vendor and product arguments of the
-        cve_search, cve_triage, cve_leading, product_exposure and epss_risers tools.
+        cve_search, cve_triage, cve_leading, product_exposure and epss_risers tools. A
+        package from npm, PyPI or another registry? Call package_check.
 
         Costs 1 credit.
 
@@ -1876,9 +2023,11 @@ class _AsyncMethods:
     async def cvss_calculator(self, *, vector: str) -> dict[str, Any]:
         """CVSS Calculator
 
-        Decode a CVSS v3.0/v3.1 vector into its base metrics and recompute its base,
-        temporal and environmental scores. Use it on a vector you hold; cve_lookup
-        already gives the scores of a CVE. v2 and v4 are refused.
+        Decode a CVSS v3.0/v3.1 vector, such as
+        CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H, into its base metrics and
+        recompute its base, temporal and environmental scores. Use it on a vector you
+        hold; cve_lookup already gives the scores of a CVE. v2 and v4 are refused. CVSS
+        is severity, not patch priority: for a CVE's priority, call cve_risk_score.
 
         Costs 1 credit.
 
@@ -1915,7 +2064,9 @@ class _AsyncMethods:
         """Watchlist: CVE, Package, Domain and IP Monitoring
 
         Add, remove, list or clear the items this API key watches: CVEs, products, CVE
-        searches, packages, domains and IP addresses. Read their changes with the
+        searches, packages, domains and IP addresses. An item names the tool it watches
+        in endpoint, such as ssl_check with a domain. A key holds up to 100 items and
+        500 packages; a lockfile's packages go in one call. Read their changes with the
         watchlist_events tool. Requires a Pro API key.
 
         Costs 1 credit.
@@ -2000,15 +2151,18 @@ class _AsyncMethods:
     ) -> dict[str, Any]:
         """Monitoring Events
 
-        Report what changed on the items this API key watches, such as a new advisory
-        for a package or a certificate about to expire, oldest first. A plain call
+        Report what changed on the items this API key watches, oldest first: a CVE's
+        record, scores, KEV entry, exploits, patches, vendor advisories and SSVC; a
+        package's advisories, fixes and malware reports; a domain's DNS, mail
+        authentication, takeover risk, certificate, registration and security headers;
+        an IP address's DROP listing and hosting; end-of-life dates. A plain call
         continues where the last one stopped. Requires a Pro API key.
 
         Costs 1 credit.
 
         Args:
-            limit: Events per call; repeat=true answers the whole last batch. Minimum 1.
-                Maximum 100. Default 20.
+            limit: Most events per call; a shorter page with has_more true is not the end;
+                repeat=true answers the whole last batch. Minimum 1. Maximum 100. Default 20.
             cursor: next_cursor of an earlier answer; reads after it and keeps the position.
                 At most 18 characters.
             repeat: Answers the last batch again; cannot be combined with cursor
@@ -2027,7 +2181,8 @@ class _AsyncMethods:
 
         What this server keeps about the caller: the hash its credits are counted under,
         the rate limit left in this hour and the privacy policy. For a Pro key, which
-        vendor keys are stored and a 15-minute link to change them.
+        vendor keys are stored and a 15-minute link to change them. To change the vendor
+        keys from the agent instead, call vendor_key_edit.
 
         Costs 1 credit.
         """
@@ -2092,8 +2247,14 @@ class _AsyncMethods:
     async def dns_lookup(self, *, domain: str) -> dict[str, Any]:
         """DNS Lookup
 
-        Look up a domain's DNS records: A, AAAA, MX, NS, TXT, CNAME, SOA and CAA. A
-        record type the resolver could not answer is listed under unavailable.
+        Look up a domain's DNS records: A, AAAA, MX, NS, TXT, CNAME, SOA and CAA. Can a
+        CNAME target be claimed? Call dns_takeover_check. Who holds an address? Call
+        ip_lookup. Can others send mail as the domain? Call email_auth_check. Do the
+        registry's name servers match, is the delegation signed, and when does the
+        domain expire? Call whois_lookup. What other names are under it? Call
+        subdomain_enum (2 credits). Will its name servers, MX or hosting change, or an
+        address stop answering? Watch it: call watchlist_edit with endpoint dns_lookup
+        (Pro key).
 
         Costs 1 credit.
 
@@ -2107,7 +2268,10 @@ class _AsyncMethods:
 
         Check a host name for subdomain takeover through a dangling CNAME.
         takeover_possible is null when the CNAME points to a service whose DNS does not
-        show whether the name can be claimed.
+        show whether the name can be claimed. Is a dangling target's own domain
+        unregistered? Call whois_lookup. Are there more names like this one? Call
+        subdomain_enum (2 credits). Will its CNAME start to dangle? Watch it: call
+        watchlist_edit with endpoint dns_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -2126,7 +2290,11 @@ class _AsyncMethods:
 
         Check a domain's mail authentication: SPF, DMARC (from a parent domain when the
         domain has no record of its own), DKIM, MX and MTA-STS, each check with pass,
-        warn or fail and a severity.
+        warn or fail and a severity. Is a domain that an SPF include or an MX host names
+        still registered? Call whois_lookup. Can a dangling CNAME be claimed? Call
+        dns_takeover_check. Does a DMARC report address take mail? Call
+        email_address_check (the address after mailto:). Will mail authentication
+        degrade? Watch it: call watchlist_edit with endpoint dns_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -2145,7 +2313,9 @@ class _AsyncMethods:
 
         Check an e-mail address without sending mail: whether its domain exists and
         takes mail, and whether a disposable domain list names it. It cannot tell
-        whether the mailbox exists.
+        whether the mailbox exists. Can others send mail as this domain? Call
+        email_auth_check. Is the domain newly registered? Call whois_lookup. Can a
+        dangling CNAME be claimed? Call dns_takeover_check.
 
         Costs 1 credit.
 
@@ -2159,7 +2329,13 @@ class _AsyncMethods:
 
         Check the TLS certificate and settings of a host name on port 443: version,
         cipher, trust, OCSP revocation, expiry, DNS names, the chain and an abuse.ch SSL
-        Blacklist listing.
+        Blacklist listing. May this CA issue for the domain? Compare cert_search's
+        issuer_caa_domains with dns_lookup's CAA set. Who holds the address? Call
+        ip_lookup. What other certificates name these DNS names? Call cert_search (2
+        credits). Could a hostname mismatch mean a gone target? Call dns_takeover_check.
+        Is HTTPS enforced by HSTS? Call headers_check. Will the certificate near expiry
+        or turn invalid? Watch it: call watchlist_edit with endpoint ssl_check (Pro
+        key).
 
         Costs 1 credit.
 
@@ -2178,7 +2354,11 @@ class _AsyncMethods:
 
         Rate nine security headers of a web site, such as CSP, HSTS and Set-Cookie, from
         one GET to https://<domain>/ that follows up to 5 redirects on the same host or
-        its www pair. Each finding that does not pass has a remediation.
+        its www pair. Each finding that does not pass has a remediation. Where does a
+        redirect left unfollowed lead? Call redirect_chain. Is the TLS behind it sound?
+        Call ssl_check. Who takes a vulnerability report? Call well_known. Will a
+        security header be removed? Watch it: call watchlist_edit with endpoint
+        headers_check (Pro key).
 
         Costs 1 credit.
 
@@ -2198,7 +2378,9 @@ class _AsyncMethods:
         Read robots.txt of https://<domain> and, if it allows us,
         /.well-known/security.txt, with up to 5 redirects on the host or its www pair.
         Gives the rules that bind us, sitemaps, fields such as Contact and Expires, and
-        RFC 9309/9116 issues.
+        RFC 9309/9116 issues. Does a Contact address take mail? Call email_address_check
+        (the address after mailto:). Is a contact or policy domain still registered?
+        Call whois_lookup. Is the site itself hardened? Call headers_check.
 
         Costs 1 credit.
 
@@ -2207,12 +2389,34 @@ class _AsyncMethods:
         """
         return await self.call("well_known", {"domain": domain})
 
+    async def redirect_chain(self, *, url: str) -> dict[str, Any]:
+        """Redirect Chain Check
+
+        Follow an http or https URL's redirects, up to 10 requests on ports 80 and 443.
+        Lists each hop and status, the final URL, the stop reason and any https to http
+        step. Reads no body; no HTML or JavaScript redirect. Location text is untrusted.
+        Is the final or a dead hop's domain new or unregistered? Call whois_lookup. Is
+        HTTPS enforced after a downgrade? Call headers_check. Is the final host's
+        certificate valid? Call ssl_check.
+
+        Costs 1 credit.
+
+        Args:
+            url: The http or https URL to follow; REST takes it percent-encoded. At most
+                4096 characters.
+        """
+        return await self.call("redirect_chain", {"url": url})
+
     async def whois_lookup(self, *, domain: str) -> dict[str, Any]:
         """WHOIS / RDAP Lookup
 
         Look up a domain's registration over RDAP, or WHOIS where allowed: registrar,
         dates, status, name servers and DNSSEC. A name under a registered domain asks
-        about that domain. No registrant data.
+        about that domain. No registrant data. Do the live name servers match? Call
+        dns_lookup. Is a name server's own domain still registered? Call whois_lookup on
+        it. Is the domain new but archived before? Call wayback_lookup. Will the
+        registration near expiry or the registrar change? Watch it: call watchlist_edit
+        with endpoint whois_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -2227,7 +2431,9 @@ class _AsyncMethods:
 
         List when the Wayback Machine captured a host's home page: the first and last
         capture, the years between them (archive span, not domain age) and the latest 10
-        captures with links.
+        captures with links. Does the archive predate the registration? Call
+        whois_lookup. Did the site stop and does its name now point to a gone target?
+        Call dns_takeover_check.
 
         Costs 1 credit.
 
@@ -2241,7 +2447,13 @@ class _AsyncMethods:
 
         List the unexpired certificates that Certificate Transparency logs hold for a
         host name, wildcards included, from SSLMate's Cert Spotter: the 10 newest, with
-        issuer, validity and DNS names. Costs 2 credits.
+        issuer, validity and DNS names. Costs 2 credits. May the issuer issue for the
+        domain? Call dns_lookup for its CAA set. Does a listed name point to a gone
+        target? Call dns_takeover_check. Is another domain on the certificate
+        registered, and since when? Call whois_lookup. Is the newest one live? Call
+        ssl_check and compare the validity dates and issuer. Will a certificate come
+        from a new issuer? Watch it: call watchlist_edit with endpoint cert_search (Pro
+        key).
 
         Args:
             domain: Host name, such as example.com or www.example.com. At most 253
@@ -2253,8 +2465,11 @@ class _AsyncMethods:
         """Subdomain Enumeration
 
         List up to 50 subdomains of a registrable domain from Certificate Transparency,
-        DNS queries for 94 common names and the domain's MX, NS and SPF records. Costs 2
-        credits.
+        DNS queries for 94 common names and the domain's MX, NS and SPF records, and,
+        when DNS can tell, whether each listed name has an IPv4 address. Costs 2
+        credits. Does a name with no address point to a gone target? Call
+        dns_takeover_check. Is a live host's certificate valid? Call ssl_check. When was
+        a name seen only in certificate logs issued? Call cert_search (2 credits).
 
         Args:
             domain: Domain name, such as example.com; www.example.com asks about
@@ -2265,9 +2480,12 @@ class _AsyncMethods:
     async def ip_lookup(self, *, ip_address: str) -> dict[str, Any]:
         """IP Lookup
 
-        Look up a public IP address: AS, country, cloud provider, CDN, datacenter or Tor
-        exit, DROP listing and PTR name. A Pro key with its own Shodan or AbuseIPDB key
-        adds exposure and reputation. For every prefix of the AS, call asn_lookup.
+        Look up a public IP: AS, country, cloud provider, CDN, datacenter, Tor exit,
+        crawler, DROP listing and PTR name. A Pro key with its own Shodan or AbuseIPDB
+        key adds exposure and reputation. For every prefix of the AS, call asn_lookup.
+        Which of Shodan's CVEs matter? Call cve_triage_bulk (1 credit each, up to 50).
+        Will the address get DROP-listed or its AS or cloud change? Watch it: call
+        watchlist_edit with endpoint ip_lookup (Pro key).
 
         Costs 1 credit.
 
@@ -2288,7 +2506,7 @@ class _AsyncMethods:
 
         Look up an autonomous system by number, such as AS15169, or by an IP address it
         holds: name, country and one page of its IPv4 and IPv6 prefixes, derived from
-        IPtoASN.
+        IPtoASN. Is an address of a prefix listed, cloud or Tor? Call ip_lookup.
 
         Costs 1 credit.
 
@@ -2310,8 +2528,11 @@ class _AsyncMethods:
     async def d3fend_for_attack(self, *, attack_technique_id: str) -> dict[str, Any]:
         """D3FEND Defenses for ATT&CK
 
-        MITRE D3FEND defenses that counter a MITRE ATT&CK technique. A technique id such
-        as T1055 also matches its sub-techniques. Source: MITRE D3FEND (MIT license).
+        List the MITRE D3FEND defenses that counter a MITRE ATT&CK technique. A
+        technique id such as T1055 also matches its sub-techniques. An id that no
+        defense counters answers with empty defenses and attack_techniques lists, not an
+        error. Defenses of the broader technique? Read subtechnique_of in the answer and
+        send that value as attack_technique_id. Source: MITRE D3FEND (MIT license).
 
         Costs 1 credit.
 
@@ -2331,8 +2552,10 @@ class _AsyncMethods:
 
         Look up a Windows driver hash in the LOLDrivers catalog of vulnerable and
         malicious drivers. Block on the file and Authenticode hashes, not on the
-        detection rules. For many hashes, call driver_lookup_bulk. Source: LOLDrivers
-        (Apache-2.0).
+        detection rules. For many hashes, call driver_lookup_bulk (1 credit each).
+        Source: LOLDrivers (Apache-2.0). How urgent are its CVEs? Call cve_triage_bulk
+        (1 credit each, up to 50). Which defenses counter its ATT&CK techniques? Call
+        d3fend_for_attack for each id.
 
         Costs 1 credit.
 
@@ -2351,9 +2574,9 @@ class _AsyncMethods:
 
         Look up many driver file hashes in the LOLDrivers catalog at once, each with the
         fields of driver_lookup. Hashes beyond the remaining credits come back in
-        not_processed.
-
-        Costs 1 credit per item, at least 1 credit.
+        not_processed. Costs 1 credit per hash looked up, at least 1. How urgent are the
+        found CVEs? Call cve_triage_bulk (1 credit each, up to 50). Which defenses
+        counter their ATT&CK techniques? Call d3fend_for_attack for each id.
 
         Args:
             hashes: MD5, SHA1 or SHA256 of driver files or of their Authentihash. 1 to 20
@@ -2374,7 +2597,10 @@ class _AsyncMethods:
 
         Check a package against the OSV.dev advisories (GitHub, Go, PyPA, RustSec) and
         the OpenSSF malicious package list, with the fixed version and endoflife.date
-        dates. For severity, pass the CVE aliases to the cve_triage_bulk tool.
+        dates. For severity, pass the CVE aliases to the cve_triage_bulk tool (1 credit
+        each, up to 50). Is there public exploit code for an alias? Call cve_exploit. A
+        whole lockfile? Call package_check_bulk (1 credit each). Will a new advisory or
+        fix appear? Watch it: call watchlist_edit with endpoint package_check (Pro key).
 
         Costs 1 credit.
 
@@ -2403,9 +2629,9 @@ class _AsyncMethods:
 
         Check many packages at once, each an ecosystem, a name and an exact version,
         against the advisories package_check reads. For the summary and ranges of an
-        advisory, call the package_check tool.
-
-        Costs 1 credit per item, at least 1 credit.
+        advisory, call the package_check tool. Costs 1 credit per package checked, at
+        least 1. Which of the found CVEs to fix first? Call cve_triage_bulk (1 credit
+        each, up to 50).
 
         Args:
             items: Packages, each with its ecosystem, name and exact version. 1 to 500

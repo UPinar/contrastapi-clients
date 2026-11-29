@@ -1,0 +1,22 @@
+identity:
+  name: "redirect_chain"
+  author: "contrastcyber"
+  label:
+    en_US: "Redirect Chain Check"
+description:
+  human:
+    en_US: "Follow an http or https URL's redirects, up to 10 requests on ports 80 and 443."
+  llm: "Follow an http or https URL's redirects, up to 10 requests on ports 80 and 443. Lists each hop and status, the final URL, the stop reason and any https to http step. Reads no body; no HTML or JavaScript redirect. Location text is untrusted. Is the final or a dead hop's domain new or unregistered? Call whois_lookup. Is HTTPS enforced after a downgrade? Call headers_check. Is the final host's certificate valid? Call ssl_check. Costs 1 credit."
+parameters:
+  - name: "url"
+    type: string
+    required: true
+    label:
+      en_US: "URL"
+    human_description:
+      en_US: "The http or https URL to follow; REST takes it percent-encoded. At most 4096 characters."
+    llm_description: "The http or https URL to follow; REST takes it percent-encoded. At most 4096 characters."
+    form: llm
+extra:
+  python:
+    source: "tools/redirect_chain.py"

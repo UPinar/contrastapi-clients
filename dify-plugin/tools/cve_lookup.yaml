@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Full CVE record by ID (CVSS, EPSS, KEV, CWE, references, CISA SSVC, Nuclei templates), with the optional GitHub Security Advisory."
-  llm: "Full CVE record by ID (CVSS, EPSS, KEV, CWE, references, CISA SSVC, Nuclei templates), with the optional GitHub Security Advisory. Call the cve_products tool for every affected product. If your SSVC level is unknown, read high. Costs 1 credit."
+  llm: "Full CVE record by ID (CVSS, EPSS, KEV, CWE, references, CISA SSVC, Nuclei templates), with the optional GitHub Security Advisory. Call the cve_products tool for every affected product. Unknown impact? Read ssvc.mission_wellbeing.high. Is there public exploit code? Call cve_exploit. What else hits this product? Call product_exposure. Is my package version affected? Call package_check. What is the weakness? Call cwe_lookup. Will the CVE's scores, KEV entry or exploits change? Watch it: call watchlist_edit with endpoint cve_lookup (Pro key). Costs 1 credit."
 parameters:
   - name: "cve_id"
     type: string

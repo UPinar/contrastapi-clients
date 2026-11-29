@@ -53,6 +53,7 @@ Each tool carries a human-readable title (e.g. `cve_lookup` → "CVE Lookup").
 - **SSL/TLS Certificate Check** (`ssl_check`)
 - **Security Headers Check** (`headers_check`)
 - **Robots.txt and security.txt Check** (`well_known`)
+- **Redirect Chain Check** (`redirect_chain`)
 - **WHOIS / RDAP Lookup** (`whois_lookup`)
 - **Wayback Machine Lookup** (`wayback_lookup`)
 - **Certificate Transparency Search** (`cert_search`)

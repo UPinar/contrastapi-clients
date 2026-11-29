@@ -5,8 +5,8 @@ identity:
     en_US: "Subdomain Enumeration"
 description:
   human:
-    en_US: "List up to 50 subdomains of a registrable domain from Certificate Transparency, DNS queries for 94 common names and the domain's MX, NS and SPF records."
-  llm: "List up to 50 subdomains of a registrable domain from Certificate Transparency, DNS queries for 94 common names and the domain's MX, NS and SPF records. Costs 2 credits."
+    en_US: "List up to 50 subdomains of a registrable domain from Certificate Transparency, DNS queries for 94 common names and the domain's MX, NS and SPF records, and, when DNS can tell, whether each listed name has an IPv4 address."
+  llm: "List up to 50 subdomains of a registrable domain from Certificate Transparency, DNS queries for 94 common names and the domain's MX, NS and SPF records, and, when DNS can tell, whether each listed name has an IPv4 address. Costs 2 credits. Does a name with no address point to a gone target? Call dns_takeover_check. Is a live host's certificate valid? Call ssl_check. When was a name seen only in certificate logs issued? Call cert_search (2 credits)."
 parameters:
   - name: "domain"
     type: string

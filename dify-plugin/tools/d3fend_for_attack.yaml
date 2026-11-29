@@ -5,8 +5,8 @@ identity:
     en_US: "D3FEND Defenses for ATT&CK"
 description:
   human:
-    en_US: "MITRE D3FEND defenses that counter a MITRE ATT&CK technique."
-  llm: "MITRE D3FEND defenses that counter a MITRE ATT&CK technique. A technique id such as T1055 also matches its sub-techniques. Source: MITRE D3FEND (MIT license). Costs 1 credit."
+    en_US: "List the MITRE D3FEND defenses that counter a MITRE ATT&CK technique."
+  llm: "List the MITRE D3FEND defenses that counter a MITRE ATT&CK technique. A technique id such as T1055 also matches its sub-techniques. An id that no defense counters answers with empty defenses and attack_techniques lists, not an error. Defenses of the broader technique? Read subtechnique_of in the answer and send that value as attack_technique_id. Source: MITRE D3FEND (MIT license). Costs 1 credit."
 parameters:
   - name: "attack_technique_id"
     type: string

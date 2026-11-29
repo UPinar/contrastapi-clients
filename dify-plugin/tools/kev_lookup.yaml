@@ -5,8 +5,8 @@ identity:
     en_US: "CISA KEV Lookup"
 description:
   human:
-    en_US: "CISA KEV catalog entry for a CVE: the required action, the patch deadline and known ransomware use."
-  llm: "CISA KEV catalog entry for a CVE: the required action, the patch deadline and known ransomware use. A CVE that CISA removed answers in_kev false, and one never listed answers \"KEV entry not found\". Costs 1 credit."
+    en_US: "CISA KEV entry of a CVE: required action, patch deadline, ransomware use."
+  llm: "CISA KEV entry of a CVE: required action, patch deadline, ransomware use. A removed CVE gives in_kev false, a never-listed one the tool error \"KEV entry not found\". Full CVE record: cve_lookup. CVEs in KEV now: cve_search with in_kev=true. How exposed is the product, and is it still supported? Find its CPE names with cpe_search, then call product_exposure. Is the exploit code public? Call cve_exploit. Will the KEV entry change? Watch it: call watchlist_edit with endpoint kev_lookup (Pro key). Costs 1 credit."
 parameters:
   - name: "cve_id"
     type: string
@@ -14,8 +14,8 @@ parameters:
     label:
       en_US: "CVE ID"
     human_description:
-      en_US: "CVE ID. At most 24 characters."
-    llm_description: "CVE ID. At most 24 characters."
+      en_US: "CVE ID, e.g. CVE-2021-44228. At most 24 characters."
+    llm_description: "CVE ID, e.g. CVE-2021-44228. At most 24 characters."
     form: llm
 extra:
   python:

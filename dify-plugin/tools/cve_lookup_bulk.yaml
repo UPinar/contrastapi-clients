@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Look up many CVEs at once, each with the fields of cve_lookup."
-  llm: "Look up many CVEs at once, each with the fields of cve_lookup. Ids beyond the remaining credits come back in not_processed. Costs 1 credit per item, at least 1 credit."
+  llm: "Look up many CVEs at once, each with the fields of cve_lookup. Ids beyond the remaining credits come back in not_processed. Costs 1 credit per CVE ID looked up, at least 1. Which of them to fix first? Call cve_triage_bulk (1 credit each, up to 50)."
 parameters:
   - name: "cve_ids"
     type: string

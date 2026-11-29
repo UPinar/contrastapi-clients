@@ -6,7 +6,7 @@ identity:
 description:
   human:
     en_US: "Look up a domain's DNS records: A, AAAA, MX, NS, TXT, CNAME, SOA and CAA."
-  llm: "Look up a domain's DNS records: A, AAAA, MX, NS, TXT, CNAME, SOA and CAA. A record type the resolver could not answer is listed under unavailable. Costs 1 credit."
+  llm: "Look up a domain's DNS records: A, AAAA, MX, NS, TXT, CNAME, SOA and CAA. Can a CNAME target be claimed? Call dns_takeover_check. Who holds an address? Call ip_lookup. Can others send mail as the domain? Call email_auth_check. Do the registry's name servers match, is the delegation signed, and when does the domain expire? Call whois_lookup. What other names are under it? Call subdomain_enum (2 credits). Will its name servers, MX or hosting change, or an address stop answering? Watch it: call watchlist_edit with endpoint dns_lookup (Pro key). Costs 1 credit."
 parameters:
   - name: "domain"
     type: string
