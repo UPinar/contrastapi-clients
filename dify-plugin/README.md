@@ -14,6 +14,11 @@ Source: https://github.com/UPinar/contrastapi-clients (directory `dify-plugin`).
 
 The Dify server must reach `https://api.contrastcyber.com` over HTTPS. The plugin calls no other host, follows no redirect and waits at most 30 seconds for an answer.
 
+## Changes in 0.11.0
+
+- New: `redirect_chain` follows the redirects of a URL and lists each hop, the final URL and the reason it stopped.
+- Each tool description points to the tool to use next, and a tool that does not cost 1 credit states its price once.
+
 ## Changes in 0.10.0
 
 - New: `well_known` reads the robots.txt and the security.txt of a web site, and `epss_risers` lists the CVEs whose EPSS score rose most over 7 or 30 days.

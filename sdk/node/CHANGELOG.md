@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0 (2026-11-30)
+
+- New method `redirectChain({ url })`. It follows the redirects of a URL and lists each hop, the final URL and the reason it stopped.
+- The method docs carry the server's new tool descriptions. Each one points to the method to call next, and a method that does not cost 1 credit states its price once.
+
 ## 2.1.0 (2026-11-20)
 
 - New methods `wellKnown({ domain })` and `epssRisers(args)`. `wellKnown` reads the robots.txt and the security.txt of a site. `epssRisers` lists the CVEs whose EPSS score rose most over 7 or 30 days.
