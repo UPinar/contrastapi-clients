@@ -20,7 +20,7 @@ This policy covers the clients in this repository:
 - the Dify plugin (`dify-plugin`)
 
 A problem in the ContrastAPI server (https://api.contrastcyber.com) is out of scope here.
-Report it the same way, through the Security tab of the server repository, [UPinar/contrastapi](https://github.com/UPinar/contrastapi).
+Report it by email to contact@contrastcyber.com, the contact in https://api.contrastcyber.com/.well-known/security.txt.
 
 ## Supported versions
 
