@@ -3,7 +3,7 @@
   "version": "2.2.0",
   "description": "ContrastAPI Desktop Extension bridge",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2"
+    "@modelcontextprotocol/sdk": "^1.32.3"
   },
   "type": "module",
   "private": true
